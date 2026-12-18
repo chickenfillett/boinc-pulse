@@ -286,20 +286,20 @@ describe("PreferencesDialog Schedule per-day toggle", () => {
     toggle.click();
     await flushPromises();
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(localStorage.getItem("fresco.schedulePrefs.perDayExpanded")).toBe(
+    expect(localStorage.getItem("boinc-pulse.schedulePrefs.perDayExpanded")).toBe(
       "true",
     );
 
     toggle.click();
     await flushPromises();
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(localStorage.getItem("fresco.schedulePrefs.perDayExpanded")).toBe(
+    expect(localStorage.getItem("boinc-pulse.schedulePrefs.perDayExpanded")).toBe(
       "false",
     );
   });
 
   it("restores expanded state from localStorage on mount", async () => {
-    localStorage.setItem("fresco.schedulePrefs.perDayExpanded", "true");
+    localStorage.setItem("boinc-pulse.schedulePrefs.perDayExpanded", "true");
 
     wrapper = mount(PreferencesDialog, {
       props: { open: false },

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import DOMPurify from "dompurify";
 import { useNoticesStore } from "../stores/notices";
 import PageHeader from "../components/PageHeader.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -10,17 +9,9 @@ import {
   noticeLevelKey,
   noticeLevelTone,
 } from "../utils/noticeLevel";
+import { sanitizeHtml } from "../utils/sanitize";
 
 const store = useNoticesStore();
-
-function sanitizeHtml(html: string): string {
-  const clean = DOMPurify.sanitize(html);
-  // Ensure all links open in a new tab without giving the target page window.opener access
-  return clean.replace(
-    /<a\s/gi,
-    '<a target="_blank" rel="noopener noreferrer" ',
-  );
-}
 
 function formatDate(timestamp: number): string {
   if (timestamp <= 0) return "";

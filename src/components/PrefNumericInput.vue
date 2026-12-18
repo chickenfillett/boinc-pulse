@@ -104,9 +104,9 @@ function onInput(event: Event) {
   font-size: var(--font-size-md);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  background: var(--color-bg-secondary);
+  background: rgba(255, 255, 255, 0.07);
   color: var(--color-text-primary);
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .pref-control input:focus {

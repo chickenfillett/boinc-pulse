@@ -92,7 +92,8 @@ export function handleIpc(cmd: string, payload?: InvokeArgs): unknown {
     case "get_all_projects_list":
       return mockAllProjectsList;
     case "get_build_time":
-      return "mock-dev-build";
+      // "dev" makes useUpdateCheck skip the GitHub release lookup in browser mode.
+      return "dev";
     case "get_platform":
       return "macos";
     case "get_arch":
@@ -170,7 +171,21 @@ export function handleIpc(cmd: string, payload?: InvokeArgs): unknown {
     case "compute_passwd_hash":
       return "mock_hash_abcdef1234567890";
 
+    // ── Tauri plugins / window / tray commands used in browser mode ──
+    case "sync_tray_modes":
+    case "plugin:window|set_theme":
+    case "plugin:window|set_title":
+    case "plugin:window|show":
+    case "plugin:window|hide":
+    case "plugin:event|listen":
+    case "plugin:event|unlisten":
+    case "plugin:event|emit":
+    case "plugin:event|emit_to":
+      return cmd === "plugin:event|listen" ? 1 : undefined;
+
     default:
+      // Any other plugin command is a harmless no-op outside the Tauri shell.
+      if (cmd.startsWith("plugin:")) return undefined;
       console.warn(`[mock-ipc] Unhandled command: ${cmd}`, payload);
       return undefined;
   }

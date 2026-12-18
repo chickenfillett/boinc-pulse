@@ -88,13 +88,18 @@ describe("StatisticsView keyboard shortcuts", () => {
     expect(wrapper.find(".segment:nth-child(2)").classes()).toContain("active");
   });
 
-  it("key 3 switches to separate mode", async () => {
-    pressKey("3");
-    await wrapper.vm.$nextTick();
-    expect(wrapper.find(".segment:nth-child(3)").classes()).toContain("active");
+  it("range buttons switch the active range", async () => {
+    const rangeButtons = wrapper.findAll(".range-bar .segment");
+    expect(rangeButtons).toHaveLength(3);
+    // default is "30" (second button)
+    expect(rangeButtons[1].classes()).toContain("active");
+    await rangeButtons[0].trigger("click");
+    expect(wrapper.find(".range-bar .segment:nth-child(1)").classes()).toContain(
+      "active",
+    );
   });
 
-  it("uses project names in separate chart titles", async () => {
+  it("shows project names (not raw URLs) in the all-projects legend", async () => {
     const projectsStore = useProjectsStore();
     projectsStore.projects = [
       {
@@ -103,15 +108,13 @@ describe("StatisticsView keyboard shortcuts", () => {
       } as never,
     ];
 
-    pressKey("3");
+    pressKey("2");
     await wrapper.vm.$nextTick();
 
-    const chartTitles = wrapper.findAll(".statistics-chart").map((chart) =>
-      chart.text(),
-    );
-    expect(chartTitles).toContain("Example Project — Total Credit");
-    expect(chartTitles).toContain("Example Project — Average Credit");
-    expect(chartTitles.join(" ")).not.toContain("https://example.com/");
+    const legend = wrapper.find(".project-legend");
+    expect(legend.exists()).toBe(true);
+    expect(legend.text()).toContain("Example Project");
+    expect(legend.text()).not.toContain("https://example.com/");
   });
 
   it("key u toggles user actor off then on", async () => {
@@ -149,9 +152,12 @@ describe("StatisticsView keyboard shortcuts", () => {
   });
 
   it("ignores shortcuts when focus is on a select element", async () => {
-    const select = wrapper.find(".picker-select").element;
+    const select = document.createElement("select");
+    wrapper.element.appendChild(select);
+
     pressKey("2", select);
     await wrapper.vm.$nextTick();
+    // still in single mode
     expect(wrapper.find(".segment:nth-child(1)").classes()).toContain("active");
 
     pressKey("u", select);

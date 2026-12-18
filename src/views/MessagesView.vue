@@ -170,9 +170,12 @@ const foldedMessages = computed<DisplayMessage[]>(() => {
   const lastByKey = new Map<string, { index: number; ts: number }>();
 
   for (const msg of source) {
-    const key = normalizeBody(msg.body);
+    // Same text, same severity and same project only — different priorities
+    // or projects are distinct events and must stay on their own rows.
+    const key = `${msg.priority}\u0000${msg.project}\u0000${normalizeBody(msg.body)}`;
     const prev = lastByKey.get(key);
-    if (prev && msg.timestamp - prev.ts <= 60_000) {
+    // BOINC timestamps are in seconds, so the window is 60 (not 60_000).
+    if (prev && msg.timestamp - prev.ts <= 60) {
       const row = result[prev.index] as DisplayMessage;
       row.foldCount = (row.foldCount ?? 1) + 1;
       row.seqno = msg.seqno;

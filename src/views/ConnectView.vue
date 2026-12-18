@@ -200,7 +200,7 @@ function formatTimestamp(ts: number): string {
       <img
         class="connect-logo"
         :src="isDarkTheme ? '/icon-dark.png' : '/icon.png'"
-        alt="Fresco"
+        alt="BOINC Pulse"
         width="96"
         height="96"
       />

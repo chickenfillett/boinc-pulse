@@ -85,7 +85,7 @@ const autostartKind = computed(() => props.info?.kind ?? null);
             data-testid="takeover-btn"
             @click="emit('takeover')"
           >
-            {{ $t("onboarding.takeover.useFrescoOnly") }}
+            {{ $t("onboarding.takeover.useBoincPulseOnly") }}
           </button>
         </div>
       </div>

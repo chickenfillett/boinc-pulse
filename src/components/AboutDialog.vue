@@ -111,9 +111,9 @@ function setUpdateOnExit() {
 async function openGitHub() {
   try {
     const { openUrl } = await import("@tauri-apps/plugin-opener");
-    await openUrl("https://github.com/AufarZakiev/Fresco");
+    await openUrl("https://github.com/chickenfillett/boinc-pulse");
   } catch {
-    window.open("https://github.com/AufarZakiev/Fresco", "_blank");
+    window.open("https://github.com/chickenfillett/boinc-pulse", "_blank");
   }
 }
 </script>
@@ -123,7 +123,7 @@ async function openGitHub() {
     <div v-if="open" class="dialog-overlay" @click.self="emit('close')">
       <div ref="dialogRef" class="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-dialog-title">
         <div class="about-logo">
-          <img :src="logoSrc" alt="Fresco" width="64" height="64" />
+          <img :src="logoSrc" alt="BOINC Pulse" width="64" height="64" />
         </div>
         <h3 id="about-dialog-title">{{ $t('about.title') }}</h3>
         <p class="build-time">{{ $t('about.built', { time: formatBuildTime(buildTime) }) }}</p>

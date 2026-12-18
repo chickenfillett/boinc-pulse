@@ -51,7 +51,21 @@
       "warn": "注意",
       "bad": "异常"
     },
-    "offline": "与 BOINC 客户端的连接已断开，数据可能不是最新的。"
+    "offline": "与 BOINC 客户端的连接已断开，数据可能不是最新的。",
+    "currentTask": "当前任务",
+    "alsoRunning": "同时运行",
+    "computeTitle": "算力状态",
+    "activeSlots": "活跃槽位",
+    "successRate": "任务成功率",
+    "trendTitle": "近 30 天总积分",
+    "todayGain": "今日新增",
+    "recentNotices": "最近通知",
+    "viewAll": "查看全部",
+    "noNotices": "暂无通知",
+    "noTrendData": "暂无趋势数据",
+    "diskUsage": "磁盘空间",
+    "okLabel": "成功",
+    "errLabel": "失败"
   },
   "sidebar": {
     "computing": "正在计算",
@@ -839,7 +853,7 @@
       "lead": "检测到官方 BOINC 管理器已设置为开机启动。",
       "explanation": "BOINC Pulse 与官方 BOINC 管理器共用同一计算引擎，只需保留其中一个。我们可以关闭管理器的开机自启——您的项目和进度不会受到影响。",
       "macLoginItemNote": "在此 macOS 版本上，需手动关闭登录项。我们将为您打开相应的设置页面。",
-      "useFrescoOnly": "仅使用 BOINC Pulse",
+      "useBOINC PulseOnly": "仅使用 BOINC Pulse",
       "keepBoth": "两者都保留",
       "successToast": "已关闭 BOINC 管理器的开机自启。",
       "manualToast": "已打开系统设置——请在“登录项”中关闭“BOINCManager”。",

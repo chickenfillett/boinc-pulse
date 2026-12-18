@@ -398,7 +398,7 @@
     }
   },
   "about": {
-    "title": "Fresco",
+    "title": "BOINC Pulse",
     "built": "Compilado: {time}",
     "devBuild": "Compilação de desenvolvimento",
     "description": "Uma alternativa moderna ao BOINC Manager oficial, construída com Tauri.",
@@ -416,7 +416,7 @@
   },
   "updateBanner": {
     "title": "Atualização disponível",
-    "text": "Uma versão mais nova do Fresco foi lançada em {date}",
+    "text": "Uma versão mais nova do BOINC Pulse foi lançada em {date}",
     "dismiss": "Dispensar",
     "updateNow": "Atualizar agora",
     "updating": "Atualizando...",
@@ -742,11 +742,11 @@
   },
   "onboarding": {
     "takeover": {
-      "title": "Use Fresco as your BOINC manager?",
+      "title": "Use BOINC Pulse as your BOINC manager?",
       "lead": "We detected the official BOINC Manager set to start with your computer.",
-      "explanation": "Fresco and the BOINC Manager share the same computing engine, so only one is needed. We can turn off the Manager's autostart — your projects and progress stay untouched.",
+      "explanation": "BOINC Pulse and the BOINC Manager share the same computing engine, so only one is needed. We can turn off the Manager's autostart — your projects and progress stay untouched.",
       "macLoginItemNote": "On this macOS version, login items must be turned off by hand. We'll open the right settings page for you.",
-      "useFrescoOnly": "Use Fresco only",
+      "useBOINC PulseOnly": "Use BOINC Pulse only",
       "keepBoth": "Keep both",
       "successToast": "BOINC Manager autostart disabled.",
       "manualToast": "Opened System Settings — turn off \"BOINCManager\" under Login Items.",
@@ -756,7 +756,7 @@
     },
     "install": {
       "title": "BOINC isn't installed yet",
-      "lead": "Fresco needs the BOINC computing engine to run tasks. We can set it up for you.",
+      "lead": "BOINC Pulse needs the BOINC computing engine to run tasks. We can set it up for you.",
       "brewAction": "Install via Homebrew",
       "brewInProgress": "Installing BOINC…",
       "brewError": "Homebrew install failed. Please try again or install BOINC manually.",
@@ -765,8 +765,8 @@
       "linuxNoPmFallback": "No supported package manager was found. Download BOINC from the official site.",
       "linuxCopyButton": "Copy",
       "copied": "Command copied to clipboard.",
-      "windowsLead": "Download BOINC from the official site, then return here. Fresco will auto-connect once the client is running.",
-      "windowsManagerNote": "In the installer, uncheck \"BOINC Manager\" — Fresco replaces it.",
+      "windowsLead": "Download BOINC from the official site, then return here. BOINC Pulse will auto-connect once the client is running.",
+      "windowsManagerNote": "In the installer, uncheck \"BOINC Manager\" — BOINC Pulse replaces it.",
       "downloadButton": "Download BOINC",
       "showMore": "Other package managers",
       "skip": "Skip"

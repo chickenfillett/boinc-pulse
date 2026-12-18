@@ -61,15 +61,17 @@ describe("ManagerOptionsDialog", () => {
     );
   });
 
-  it("renders theme, language, reminder selects", async () => {
+  it("renders language and reminder selects", async () => {
     const wrapper = mount(ManagerOptionsDialog, {
       props: { open: false },
       global: { mocks: { $t: (key: string) => key } },
     });
     await wrapper.setProps({ open: true });
     await flushPromises();
+    // The app is dark-glass only now — theme is no longer a user choice,
+    // so the dialog exposes language + notice reminder.
     const selects = document.body.querySelectorAll(".option-select");
-    expect(selects).toHaveLength(3);
+    expect(selects).toHaveLength(2);
   });
 
   it("renders checkbox options", async () => {
@@ -112,7 +114,7 @@ describe("ManagerOptionsDialog", () => {
     expect(wrapper.emitted("close")).toBeTruthy();
   });
 
-  it("changing theme select updates form value", async () => {
+  it("changing language select updates form value", async () => {
     const wrapper = mount(ManagerOptionsDialog, {
       props: { open: false },
       global: { mocks: { $t: (key: string) => key } },
@@ -122,11 +124,11 @@ describe("ManagerOptionsDialog", () => {
     const selects = document.body.querySelectorAll(
       ".option-select",
     ) as NodeListOf<HTMLSelectElement>;
-    const themeSelect = selects[0];
-    themeSelect.value = "dark";
-    themeSelect.dispatchEvent(new Event("change"));
+    const languageSelect = selects[0];
+    languageSelect.value = "zh";
+    languageSelect.dispatchEvent(new Event("change"));
     await wrapper.vm.$nextTick();
-    expect(themeSelect.value).toBe("dark");
+    expect(languageSelect.value).toBe("zh");
   });
 
   it("toggling checkbox updates form value", async () => {

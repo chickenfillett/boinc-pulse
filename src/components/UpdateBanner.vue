@@ -16,7 +16,7 @@ const updateError = ref("");
 
 // "Update on exit" requires download_update + install_update, which on macOS
 // cannot run safely without a mounted DMG and atomic .app swap. Until that
-// lands (see AufarZakiev/Fresco#98), the only supported path on macOS is
+// lands, the only supported path on macOS is
 // "Update Now" which does the whole flow in one shot.
 const supportsUpdateOnExit = ref(true);
 onMounted(async () => {
@@ -112,15 +112,26 @@ function setUpdateOnExit() {
 <style scoped>
 .update-notification {
   position: fixed;
-  bottom: 40px;
-  right: 16px;
+  bottom: 56px;
+  right: 20px;
   width: 320px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(32px) saturate(175%);
+  backdrop-filter: blur(32px) saturate(175%);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 22px;
+  box-shadow: var(--glass-highlight), var(--glass-shadow-float);
   padding: var(--space-lg);
   z-index: var(--z-update-banner);
+}
+
+@media (max-width: 899px) {
+  .update-notification {
+    left: 16px;
+    right: 16px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
 }
 
 .update-header {

@@ -28,32 +28,49 @@ const hasContent = computed(() => !!taskSuspendText.value || !!gpuSuspendText.va
 </template>
 
 <style scoped>
+/* Floating frosted amber pill — sits above the bottom edge / tab bar. */
 .status-bar {
   position: fixed;
-  bottom: 0;
-  left: var(--sidebar-width);
-  right: 0;
-  height: 28px;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(680px, calc(100vw - 32px));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 12px;
-  background: var(--color-bg-secondary);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  z-index: 5;
-  gap: 12px;
+  gap: 14px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(46, 36, 16, 0.55);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(240, 198, 116, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 40px -18px rgba(0, 0, 0, 0.7);
+  font-size: 11.5px;
+  color: var(--color-warning-text);
+  z-index: 25;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .suspend-text {
-  color: var(--color-warning);
+  color: var(--color-warning-text);
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 767px) {
+@media (min-width: 900px) {
   .status-bar {
-    left: 0;
+    left: calc(50% + (var(--sidebar-width) + 12px) / 2);
+  }
+}
+
+@media (max-width: 899px) {
+  .status-bar {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    font-size: 11px;
+    padding: 6px 14px;
   }
 }
 </style>

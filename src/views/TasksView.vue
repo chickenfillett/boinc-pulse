@@ -211,7 +211,7 @@ const columns: ColumnDef<TaskResult, unknown>[] = [
     accessorFn: (row) => row.estimated_cpu_time_remaining,
     header: () => t("tasks.col.remaining"),
     cell: (info) => formatTime(info.getValue() as number),
-    meta: { align: "right", class: "col-time" } satisfies ColumnMeta,
+    meta: { align: "right", class: "col-time col-remaining" } satisfies ColumnMeta,
   },
   {
     id: "deadline",
@@ -245,6 +245,7 @@ const columns: ColumnDef<TaskResult, unknown>[] = [
     header: () => t("tasks.col.resources"),
     cell: (info) =>
       (info.getValue() as string) || t("tasks.defaultResources"),
+    meta: { class: "col-resources" } satisfies ColumnMeta,
   },
   {
     id: "task",
@@ -738,14 +739,14 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 .col-name {
-  max-width: 200px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .col-project {
-  max-width: 180px;
+  max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -754,18 +755,30 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 .col-time {
-  font-family: monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   white-space: nowrap;
   text-align: right;
 }
 
 .col-deadline {
   white-space: nowrap;
-  font-size: var(--font-size-sm);
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
 }
 
 .col-application {
-  max-width: 200px;
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.col-resources {
+  max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -782,7 +795,7 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 :deep(.progress-track) {
   flex: 1;
   height: 10px;
-  min-width: 80px;
+  min-width: 56px;
   background: var(--color-bg-tertiary);
   border-radius: 5px;
   overflow: hidden;
@@ -821,11 +834,16 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 /* Side drawer */
 .drawer-panel {
-  width: 260px;
+  width: 264px;
   flex-shrink: 0;
-  background: var(--color-bg);
-  border-left: 1px solid var(--color-border);
-  padding: var(--space-md);
+  margin-left: 12px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  padding: 16px 14px;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -881,40 +899,105 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 .fab {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-elevated, var(--color-bg));
+  right: 22px;
+  bottom: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
   color: var(--color-text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow:
-    0 3px 5px -1px rgba(0, 0, 0, 0.2),
-    0 6px 10px 0 rgba(0, 0, 0, 0.14),
-    0 1px 18px 0 rgba(0, 0, 0, 0.12);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-float);
   transition:
     background 0.2s ease,
-    box-shadow 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
     transform 0.2s ease;
 }
 
 .fab:hover {
   background: var(--color-accent-light);
   color: var(--color-accent);
-  border-color: var(--color-accent);
-  box-shadow:
-    0 5px 5px -3px rgba(0, 0, 0, 0.2),
-    0 8px 10px 1px rgba(0, 0, 0, 0.14),
-    0 3px 14px 2px rgba(0, 0, 0, 0.12);
-  transform: scale(1.05);
+  border-color: var(--glass-border-strong);
+  transform: translateY(-1px);
 }
 
 .fab:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
+}
+
+/* Progress bars inside the table: slim frosted tracks */
+:deep(.progress-track) {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+:deep(.progress-fill) {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6fc3ff, #c9ecff);
+  box-shadow: 0 0 8px rgba(111, 195, 255, 0.45);
+}
+
+:deep(.progress-text) {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fit the table: tighter cell padding on the dense task grid */
+.tasks-view :deep(.data-table th),
+.tasks-view :deep(.data-table td) {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* Progressive disclosure: as the window narrows, drop the longest
+   secondary columns first so project / progress / status stay visible. */
+@media (max-width: 1399px) {
+  .tasks-view :deep(.data-table .col-deadline) {
+    display: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  .tasks-view :deep(.data-table .col-application) {
+    display: none;
+  }
+}
+
+/* Mid widths (rail sidebar): drop secondary columns so the essentials fit */
+@media (max-width: 1099px) {
+  .tasks-view :deep(.data-table .col-resources) {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .tasks-view :deep(.data-table .col-remaining) {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .tasks-view :deep(.data-table .col-time),
+  .tasks-view :deep(.data-table .col-name) {
+    display: none;
+  }
+  :deep(.progress-track) {
+    min-width: 40px;
+  }
+  .history-entry {
+    padding: 2px 4px 8px;
+  }
+  .fab {
+    right: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
 }
 </style>

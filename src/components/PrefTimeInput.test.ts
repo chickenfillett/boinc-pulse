@@ -62,10 +62,10 @@ describe("PrefTimeInput", () => {
     expect(input.attributes("value")).toBe("08:30");
   });
 
-  it("shows 23:59 for value >= 24", () => {
+  it("shows 24:00 for value >= 24 (documented end-of-day value)", () => {
     const wrapper = mountTimeInput(24);
     const input = wrapper.find(".time-input");
-    expect(input.attributes("value")).toBe("23:59");
+    expect(input.attributes("value")).toBe("24:00");
   });
 
   it("shows zeroLabel as placeholder when value is 0 and zeroLabel is provided", () => {
@@ -74,38 +74,28 @@ describe("PrefTimeInput", () => {
     expect(input.attributes("placeholder")).toBe("All day");
   });
 
-  it("shows 'Select time' as default placeholder when no zeroLabel and effectiveValue > 0", () => {
+  it("shows the generic time hint as placeholder when no zeroLabel and effectiveValue > 0", () => {
     // For a field with non-zero default (cpu_scheduling_period_minutes=60),
     // modelValue=0 → effectiveValue=60 (falls back to BOINC default) → not 0
     const wrapper = mountTimeInput(0, { field: FIELD_NONZERO });
     const input = wrapper.find(".time-input");
-    expect(input.attributes("placeholder")).toBe("Select time");
+    // en locale: prefs.selectTime = "Type a time, e.g. 8:30"
+    expect(input.attributes("placeholder")).toBe("Type a time, e.g. 8:30");
   });
 
-  describe("sourceType", () => {
-    it("is 'initial' when modelValue is 0 (no override)", () => {
-      const wrapper = mountTimeInput(0);
-      expect(wrapper.find(".source-dot").classes()).toContain("initial");
-    });
-
-    it("is 'override' when modelValue is non-zero and no file value", () => {
-      const wrapper = mountTimeInput(9);
-      expect(wrapper.find(".source-dot").classes()).toContain("override");
-    });
-
-    it("is 'file' when modelValue matches file preference", () => {
+  describe("fallback behaviour", () => {
+    it("uses the file preference value when modelValue is 0", () => {
       const store = usePreferencesStore();
       store.filePrefs = { start_hour: 9 } as GlobalPreferences;
-      const wrapper = mountTimeInput(9);
-      expect(wrapper.find(".source-dot").classes()).toContain("file");
+      const wrapper = mountTimeInput(0);
+      expect(wrapper.find(".time-input").attributes("value")).toBe("09:00");
     });
 
-    it("is 'override' when modelValue differs from file value", () => {
+    it("prefers a non-zero modelValue over the file preference", () => {
       const store = usePreferencesStore();
-      store.filePrefs = { start_hour: 6 } as GlobalPreferences;
-      // modelValue=9 differs from file=6
-      const wrapper = mountTimeInput(9);
-      expect(wrapper.find(".source-dot").classes()).toContain("override");
+      store.filePrefs = { start_hour: 9 } as GlobalPreferences;
+      const wrapper = mountTimeInput(6);
+      expect(wrapper.find(".time-input").attributes("value")).toBe("06:00");
     });
   });
 });

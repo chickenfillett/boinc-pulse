@@ -75,25 +75,24 @@ describe("PrefToggleSwitch", () => {
     );
   });
 
-  describe("sourceType", () => {
-    it("is 'initial' when value matches BOINC default and no file override", () => {
-      // run_if_user_active default is true
-      const wrapper = mountToggle(true);
-      expect(wrapper.find(".source-dot").classes()).toContain("initial");
-    });
-
-    it("is 'override' when value differs from BOINC default", () => {
-      // run_if_user_active default is true; set to false → override
-      const wrapper = mountToggle(false);
-      expect(wrapper.find(".source-dot").classes()).toContain("override");
-    });
-
-    it("is 'file' when value matches file preference value", () => {
+  describe("modified hint", () => {
+    it("is hidden when value matches the file preference", () => {
       const store = usePreferencesStore();
-      store.filePrefs = { run_if_user_active: false } as GlobalPreferences;
-      // value=false matches filePrefs.run_if_user_active=false → file
+      store.filePrefs = { run_if_user_active: true } as GlobalPreferences;
+      const wrapper = mountToggle(true);
+      expect(wrapper.find(".modified-hint").exists()).toBe(false);
+    });
+
+    it("is hidden when no file preference is available", () => {
       const wrapper = mountToggle(false);
-      expect(wrapper.find(".source-dot").classes()).toContain("file");
+      expect(wrapper.find(".modified-hint").exists()).toBe(false);
+    });
+
+    it("appears when the value differs from the file preference", () => {
+      const store = usePreferencesStore();
+      store.filePrefs = { run_if_user_active: true } as GlobalPreferences;
+      const wrapper = mountToggle(false);
+      expect(wrapper.find(".modified-hint").exists()).toBe(true);
     });
   });
 });

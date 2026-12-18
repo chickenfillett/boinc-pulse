@@ -1,12 +1,12 @@
 [package]
-name = "fresco"
+name = "boinc-pulse"
 version = "0.1.0"
 description = "BOINC Pulse — A modern BOINC contribution dashboard"
-authors = ["aufarz"]
+authors = ["chickenfillett"]
 edition = "2021"
 
 [lib]
-name = "manager_lib"
+name = "boinc_pulse_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

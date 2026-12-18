@@ -155,19 +155,19 @@ describe("ActivityControls", () => {
     const toggle = wrapper.find("[data-testid='expand-toggle']");
 
     expect(toggle.attributes("aria-expanded")).toBe("false");
-    expect(localStorage.getItem("fresco.activityControls.expanded")).toBeNull();
+    expect(localStorage.getItem("boinc-pulse.activityControls.expanded")).toBeNull();
 
     await toggle.trigger("click");
     expect(toggle.attributes("aria-expanded")).toBe("true");
-    expect(localStorage.getItem("fresco.activityControls.expanded")).toBe("true");
+    expect(localStorage.getItem("boinc-pulse.activityControls.expanded")).toBe("true");
 
     await toggle.trigger("click");
     expect(toggle.attributes("aria-expanded")).toBe("false");
-    expect(localStorage.getItem("fresco.activityControls.expanded")).toBe("false");
+    expect(localStorage.getItem("boinc-pulse.activityControls.expanded")).toBe("false");
   });
 
   it("restores expanded state from localStorage on mount", () => {
-    localStorage.setItem("fresco.activityControls.expanded", "true");
+    localStorage.setItem("boinc-pulse.activityControls.expanded", "true");
     const wrapper = mount(ActivityControls);
     const toggle = wrapper.find("[data-testid='expand-toggle']");
     expect(toggle.attributes("aria-expanded")).toBe("true");

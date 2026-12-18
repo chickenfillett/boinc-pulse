@@ -82,8 +82,8 @@ function toggle() {
   width: 36px;
   height: 20px;
   border-radius: 10px;
-  background: #2a2a36;
-  box-shadow: inset 0 0 0 1px var(--color-border);
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 2px rgba(2, 6, 16, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   cursor: pointer;
   flex-shrink: 0;
   transition:
@@ -97,8 +97,8 @@ function toggle() {
 }
 
 .toggle-switch.on {
-  background: var(--color-accent);
-  box-shadow: inset 0 0 0 1px transparent;
+  background: linear-gradient(150deg, #c9ecff 0%, #6fc3ff 100%);
+  box-shadow: 0 0 14px rgba(111, 195, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .toggle-knob {

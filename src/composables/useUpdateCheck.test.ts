@@ -28,7 +28,7 @@ function makeRelease(
 ) {
   return {
     published_at: publishedAt,
-    html_url: "https://github.com/AufarZakiev/Fresco/releases/latest",
+    html_url: "https://github.com/chickenfillett/boinc-pulse/releases/latest",
     body: `build_time:${releaseBuildTime}`,
     assets,
   };
@@ -36,19 +36,19 @@ function makeRelease(
 
 const windowsAssets = [
   {
-    name: "Fresco_Windows_x86_64.exe",
+    name: "BOINC-Pulse_Windows_x86_64.exe",
     browser_download_url: "https://example.com/win64.exe",
   },
   {
-    name: "Fresco_Windows_ARM64.exe",
+    name: "BOINC-Pulse_Windows_ARM64.exe",
     browser_download_url: "https://example.com/winarm.exe",
   },
   {
-    name: "Fresco_macOS_ARM64.app.zip",
+    name: "BOINC-Pulse_macOS_ARM64.app.zip",
     browser_download_url: "https://example.com/macarm.zip",
   },
   {
-    name: "Fresco_Linux_x86_64.AppImage",
+    name: "BOINC-Pulse_Linux_x86_64.AppImage",
     browser_download_url: "https://example.com/linux.appimage",
   },
 ];
@@ -123,7 +123,7 @@ describe("useUpdateCheck", () => {
       new Response(
         JSON.stringify({
           published_at: "2025-06-15T12:00:00Z",
-          html_url: "https://github.com/AufarZakiev/Fresco/releases/latest",
+          html_url: "https://github.com/chickenfillett/boinc-pulse/releases/latest",
           body: "",
           assets: windowsAssets,
         }),
@@ -152,7 +152,7 @@ describe("useUpdateCheck", () => {
   });
 
   it("checks even when last check was recent (no throttle)", async () => {
-    localStorage.setItem("fresco-last-update-check", String(Date.now()));
+    localStorage.setItem("boinc-pulse-last-update-check", String(Date.now()));
 
     mockInvoke.mockImplementation((cmd: string) => {
       if (cmd === "get_platform") return Promise.resolve("windows");
@@ -223,11 +223,11 @@ describe("useUpdateCheck", () => {
   it("on macOS only matches .dmg assets, ignoring legacy .app.zip", async () => {
     const macAssets = [
       {
-        name: "Fresco_macOS_ARM64.app.zip",
+        name: "BOINC-Pulse_macOS_ARM64.app.zip",
         browser_download_url: "https://example.com/mac-arm.zip",
       },
       {
-        name: "Fresco_macOS_ARM64.dmg",
+        name: "BOINC-Pulse_macOS_ARM64.dmg",
         browser_download_url: "https://example.com/mac-arm.dmg",
       },
     ];
@@ -257,7 +257,7 @@ describe("useUpdateCheck", () => {
     // button and no way to act on it.
     const legacyAssets = [
       {
-        name: "Fresco_macOS_ARM64.app.zip",
+        name: "BOINC-Pulse_macOS_ARM64.app.zip",
         browser_download_url: "https://example.com/mac-arm.zip",
       },
     ];

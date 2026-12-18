@@ -5,7 +5,7 @@ import RunModeSegmented from "./RunModeSegmented.vue";
 
 const client = useClientStore();
 
-const STORAGE_KEY = "fresco.activityControls.expanded";
+const STORAGE_KEY = "boinc-pulse.activityControls.expanded";
 const expanded = ref(localStorage.getItem(STORAGE_KEY) === "true");
 watch(expanded, (v) => localStorage.setItem(STORAGE_KEY, String(v)));
 

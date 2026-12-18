@@ -1,34 +1,77 @@
 <p align="center">
-  <img src="docs/icon.png" alt="Fresco" width="128" height="128" />
+  <img src="docs/icon.png" alt="BOINC Pulse" width="128" height="128" />
 </p>
 
-<h1 align="center">Fresco</h1>
+<h1 align="center">BOINC Pulse</h1>
 
 <p align="center">
-  A fast, lightweight BOINC Manager that just works.<br>
-  One portable binary. No installer. Windows, macOS, and Linux.
+  一块会呼吸的分布式算力概览台。<br>
+  BOINC Pulse 是面向 BOINC 志愿计算的现代化桌面仪表盘：磨砂玻璃质感、单屏看清运行状态，基于 Tauri 2 + Vue 3 构建。
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Fresco screenshot" width="720" />
+  <img src="docs/screenshot.png" alt="BOINC Pulse 截图" width="820" />
 </p>
 
-Requires [BOINC](https://boinc.berkeley.edu/download.php) to be installed.
+## 功能
 
-## Install
+- **概览台**：当前任务大卡（进度、ETA、已用时间）、CPU / GPU 双环仪表、本机健康、总积分 / 本机积分 / 日均积分 / 完成任务四张指标卡、项目积分占比环图、近 30 天积分趋势与最近通知，一屏尽览。
+- **任务 / 项目**：宽屏表格 + 窄屏卡片列表自适应，支持排序、筛选、暂停 / 恢复 / 终止、任务属性查看。
+- **统计**：按项目查看每日新增积分与近期日均积分（面积渐变折线图）。
+- **通知 / 事件日志**：通知正文经过 DOMPurify 清洗后安全渲染；事件日志支持筛选与复制。
+- **磁盘 / 主机 / 传输**：磁盘配额与各项目占用、主机硬件与 Coprocessor 信息、上传下载队列管理。
+- **运行控制**：全速 / 节能 / 暂停（CPU、GPU、网络分别可控），托盘常驻，关闭到托盘。
+- **偏好设置**：计算时段、CPU / 内存 / 磁盘限制、网络与代理、管理器选项，支持查看每项设置的来源（当前值 / 覆盖文件 / 默认值）。
+- **自动更新**：从本仓库的 GitHub Releases 检查并安装更新（不再指向任何上游仓库）。
 
-<p>
-  <a href="https://github.com/AufarZakiev/Fresco/releases"><img src="https://img.shields.io/badge/Windows-x86__64%20%7C%20ARM64-0078D4?logo=windows" alt="Windows" /></a>
-  <a href="https://github.com/AufarZakiev/Fresco/releases"><img src="https://img.shields.io/badge/macOS-ARM64%20%7C%20x86__64-000000?logo=apple" alt="macOS" /></a>
-  <a href="https://github.com/AufarZakiev/Fresco/releases"><img src="https://img.shields.io/badge/Linux-x86__64%20%7C%20ARM64-FCC624?logo=linux&logoColor=black" alt="Linux" /></a>
-</p>
+## 安装
 
-See the **[Installation](https://github.com/AufarZakiev/Fresco/wiki/Installation)** wiki page for downloads and platform-specific notes.
+需要本机已安装 [BOINC](https://boinc.berkeley.edu/download.php) 客户端（BOINC Pulse 只是它的图形界面）。
 
-## Contributing
+到 [Releases](https://github.com/chickenfillett/boinc-pulse/releases) 下载对应平台安装包：
 
-See the **[Contributing](https://github.com/AufarZakiev/Fresco/wiki/Contributing)** wiki page for how to report bugs, request features, or build from source.
+| 平台 | 安装包 |
+|---|---|
+| macOS（Apple Silicon / Intel） | `BOINC-Pulse_macOS_ARM64.dmg` / `BOINC-Pulse_macOS_x86_64.dmg` |
+| Windows（x86_64 / ARM64） | `BOINC-Pulse_Windows_x86_64.exe` / `BOINC-Pulse_Windows_ARM64.exe` |
+| Linux（x86_64 / ARM64） | `BOINC-Pulse_Linux_x86_64.AppImage` / `BOINC-Pulse_Linux_ARM64.AppImage` |
 
-## License
+> **macOS 首次打开**：应用未做 Apple Developer ID 公证，首次启动会被 Gatekeeper 拦截。请在「系统设置 → 隐私与安全性」底部点击「仍要打开」，之后即可正常双击启动。
 
-<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+## 从源码构建
+
+前置：Node.js 22+、pnpm 11+、Rust stable（以及各平台 Tauri 的系统依赖，见 [Tauri 文档](https://v2.tauri.app/start/prerequisites/)）。
+
+```bash
+pnpm install          # 安装前端依赖
+pnpm dev              # 仅前端（浏览器模式自带 IPC mock，便于调 UI）
+pnpm tauri dev        # 完整桌面应用（需要 Rust）
+pnpm build            # vue-tsc 类型检查 + vite 生产构建
+pnpm test             # vitest 单元测试
+pnpm lint             # oxlint
+pnpm check:upstream   # 确认仓库内没有上游残留标识
+pnpm tauri build      # 打安装包
+```
+
+## 配置
+
+- **BOINC 数据目录**：默认使用各平台标准路径，可在「设置 → 管理器」或连接页中修改。
+- **远程主机**：在连接页或左下角状态胶囊中切换到远程 BOINC 主机（支持自定义端口与 RPC 密码）。
+- **界面**：只有一套深色冷调玻璃主题，跟随系统 `prefers-reduced-motion` / `prefers-reduced-transparency` 自动降级。
+
+## 目录速览
+
+```
+src/views/        各页面（OverviewView 为概览台）
+src/components/   通用组件与全部弹窗
+src/styles/       tokens.css —— 颜色、玻璃材质、排版 token 的唯一来源
+src-tauri/        Rust 后端（RPC、托盘、更新器）
+```
+
+## 致谢
+
+BOINC Pulse 是 [Aufar Zakiev](https://github.com/AufarZakiev) 的 [Fresco](https://github.com/AufarZakiev/Fresco)（MIT 许可）的衍生作品：沿用了其 Tauri 工程骨架、BOINC RPC 层与测试体系，界面与身份层已整体重做。
+
+## 许可
+
+[MIT](LICENSE)

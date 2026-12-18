@@ -350,8 +350,10 @@ describe("App", () => {
     });
     await flushPromises();
 
-    // autoConnect failed — still on "/"
-    expect(router.currentRoute.value.path).toBe("/");
+    // autoConnect failed — the app lands on the connection screen first
+    expect(router.currentRoute.value.path).toBe("/connect");
+    await router.push("/");
+    await router.isReady();
 
     const dialog = wrapper.findComponent({ name: "SelectComputerDialog" });
     expect(dialog.exists()).toBe(true);

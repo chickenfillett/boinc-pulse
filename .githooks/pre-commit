@@ -1,47 +1,27 @@
 #!/bin/sh
-echo "Running lints..."
-
-# Oxlint (Vue/TS)
-npx oxlint src/
-if [ $? -ne 0 ]; then
-  echo "oxlint failed. Fix the issues above before committing."
-  exit 1
+# Local pre-commit gate. Skip everything with:  SKIP_HOOKS=1 git commit ...
+if [ "$SKIP_HOOKS" = "1" ]; then
+  echo "SKIP_HOOKS=1 — skipping pre-commit checks."
+  exit 0
 fi
 
-# Clippy (Rust)
-cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings 2>&1
-if [ $? -ne 0 ]; then
-  echo "clippy failed. Fix the issues above before committing."
-  exit 1
-fi
+fail() { echo "$1"; exit 1; }
 
-echo "All lints passed."
+echo "→ oxlint"
+pnpm exec oxlint src/ || fail "oxlint failed."
 
-echo "Running type checks..."
+echo "→ vue-tsc"
+pnpm exec vue-tsc --noEmit || fail "Vue type check failed."
 
-# Vue type-check (catches errors vitest won't — it strips types via esbuild)
-npx vue-tsc --noEmit
-if [ $? -ne 0 ]; then
-  echo "Vue type check failed. Fix the issues above before committing."
-  exit 1
-fi
+echo "→ vitest"
+pnpm exec vitest run || fail "Frontend tests failed."
 
-echo "Type checks passed."
-
-echo "Running tests..."
-
-# Frontend tests (vitest)
-npx vitest run
-if [ $? -ne 0 ]; then
-  echo "Frontend tests failed. Fix the issues above before committing."
-  exit 1
-fi
-
-# Rust tests (also compiles the code, so separate cargo build is unnecessary)
-cargo test --manifest-path src-tauri/Cargo.toml 2>&1
-if [ $? -ne 0 ]; then
-  echo "Rust tests failed. Fix the issues above before committing."
-  exit 1
+if command -v cargo >/dev/null 2>&1; then
+  echo "→ cargo clippy + test"
+  cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings || fail "clippy failed."
+  cargo test --manifest-path src-tauri/Cargo.toml || fail "Rust tests failed."
+else
+  echo "→ cargo not installed — skipped Rust checks (CI runs them)."
 fi
 
 echo "All checks passed."

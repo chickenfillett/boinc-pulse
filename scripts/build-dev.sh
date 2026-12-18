@@ -1,23 +1,29 @@
 #!/bin/bash
-set -e
+# Portable dev-build helper for BOINC Pulse.
+# Usage: bash scripts/build-dev.sh [--windows]
+# Builds the Tauri app with an ancient build timestamp so the updater path can
+# be exercised locally, then copies the artifact to ~/Downloads.
+set -euo pipefail
 
-# Kill any running Fresco instances so the copy succeeds
-# and so single_instance doesn't redirect to the old process
-taskkill.exe //F //IM Fresco-dev.exe 2>/dev/null || true
-sleep 1
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
 
-# Clear WebView2 cache so the new JS bundle is used
-WEBVIEW_DIR="$LOCALAPPDATA/com.github.aufarzakiev.fresco/EBWebView/Default"
-rm -rf "$WEBVIEW_DIR/Cache" "$WEBVIEW_DIR/Code Cache" "$WEBVIEW_DIR/Service Worker" 2>/dev/null || true
+export BOINC_PULSE_BUILD_TIME="2000-01-01T00:00:00Z"
+echo "Building BOINC Pulse dev release (build_time=$BOINC_PULSE_BUILD_TIME)…"
+pnpm tauri build "$@"
 
-# Build with an ancient timestamp so the app always sees an update available
-export FRESCO_BUILD_TIME="2000-01-01T00:00:00Z"
-
-echo "Building dev release (build_time=$FRESCO_BUILD_TIME)..."
-pnpm tauri build
-
-# Copy to Downloads
-DEST="$HOME/Downloads/Fresco-dev.exe"
-rm -f "$HOME/Downloads/Fresco-dev.update" "$HOME/Downloads/Fresco-dev.old"
-cp src-tauri/target/release/Fresco.exe "$DEST"
-echo "Copied to $DEST"
+DEST="$HOME/Downloads"
+mkdir -p "$DEST"
+case "$(uname -s)" in
+  Darwin)
+    cp -R src-tauri/target/release/bundle/macos/"BOINC Pulse.app" "$DEST/" 2>/dev/null || true
+    cp src-tauri/target/release/bundle/dmg/*.dmg "$DEST/" 2>/dev/null || true
+    ;;
+  Linux)
+    cp src-tauri/target/release/bundle/appimage/*.AppImage "$DEST/" 2>/dev/null || true
+    ;;
+  MINGW*|MSYS*|CYGWIN*)
+    cp src-tauri/target/release/boinc-pulse.exe "$DEST/BOINC-Pulse-dev.exe"
+    ;;
+esac
+echo "Done — artifacts copied to $DEST"

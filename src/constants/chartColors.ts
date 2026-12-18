@@ -1,17 +1,17 @@
 /**
- * 全应用统一的图表/标识调色板。
- * 任何图表、占比条、图例都从这里取色，避免同一实体在不同页面出现不同颜色。
- * 色系刻意避开紫色，保持纯黑极客风的冷峻感。
+ * 全应用统一的图表/标识调色板 —— 与磨砂玻璃主题配套的低饱和冷色系。
+ * 冰蓝是唯一主强调色，其余只作区分色，避免高饱和“霓虹全家桶”。
+ * 任何图表、占比环、图例都从这里取色，保证同一实体在不同页面颜色一致。
  */
 export const CHART_PALETTE = [
-  "#22d3ee", // cyan
-  "#34d399", // emerald
-  "#fbbf24", // amber
-  "#fb7185", // rose
-  "#60a5fa", // sky
-  "#a3e635", // lime
-  "#fb923c", // orange
-  "#2dd4bf", // teal
+  "#9bd8ff", // ice blue
+  "#7ce0b8", // mint
+  "#b3aefc", // periwinkle
+  "#f0c674", // amber
+  "#6fc3ff", // deep ice
+  "#a7e3d4", // pale mint
+  "#ffb3c1", // rose (low-saturation)
+  "#e3d6a8", // sand
 ] as const;
 
 /** 用户/主机两个基础序列的固定色，保证跨页面语义一致。 */

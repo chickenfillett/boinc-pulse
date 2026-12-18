@@ -220,6 +220,7 @@ function ariaSort(header: Header<T, unknown>): "ascending" | "descending" | "non
             scope="col"
             :class="[
               `align-${getAlign(header)}`,
+              getCellClass(header.column.columnDef.meta as ColumnMeta | undefined),
               {
                 sortable: header.column.getCanSort(),
                 sorted: header.column.getIsSorted(),
@@ -341,34 +342,53 @@ function ariaSort(header: Header<T, unknown>): "ascending" | "descending" | "non
 </template>
 
 <style scoped>
+/* Frosted-glass table card: the wrapper itself is the panel, so every
+   view that embeds DataTable gets the same elevated surface. */
 .data-table-wrapper {
-  overflow: auto;
   flex: 1;
   min-height: 0;
+  overflow: auto;
+  padding: 0 8px 8px;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  scrollbar-gutter: stable;
 }
 
 .data-table {
   min-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: var(--font-size-md);
+  font-size: 12.5px;
+  color: var(--color-text-primary);
 }
 
 .data-table th {
   text-align: left;
-  padding: 10px 12px;
+  padding: 13px 12px 11px;
   font-weight: 500;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+  font-size: 10.5px;
+  color: var(--color-text-tertiary);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  background: var(--color-bg-secondary);
-  border-bottom: 1px solid var(--color-border);
+  letter-spacing: 0.08em;
+  background: rgba(15, 27, 52, 0.97);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   white-space: nowrap;
   user-select: none;
   position: sticky;
   top: 0;
   z-index: 2;
+}
+.data-table th:first-child {
+  border-top-left-radius: 14px;
+}
+.data-table th:last-child {
+  border-top-right-radius: 14px;
 }
 
 .data-table th.reorderable {
@@ -433,7 +453,7 @@ function ariaSort(header: Header<T, unknown>): "ascending" | "descending" | "non
 }
 
 .sort-indicator {
-  margin-left: 10px;
+  margin-left: 8px;
   position: relative;
   top: 1px;
 }
@@ -449,7 +469,7 @@ thead .col-checkbox {
 }
 
 tbody .col-checkbox {
-  vertical-align: baseline;
+  vertical-align: middle;
 }
 
 .col-checkbox input[type="checkbox"] {
@@ -467,8 +487,8 @@ tbody .col-checkbox {
 }
 
 .data-table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--color-border-light);
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -485,7 +505,7 @@ tbody .col-checkbox {
 }
 
 .data-table tbody tr:hover {
-  background: var(--color-bg-secondary);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .data-table tbody tr.row-selected {
@@ -498,5 +518,18 @@ tbody .col-checkbox {
 
 .align-center {
   text-align: center;
+}
+
+@media (max-width: 899px) {
+  .data-table-wrapper {
+    border-radius: 18px;
+    padding: 0 4px 6px;
+  }
+  .data-table th {
+    padding: 11px 9px 9px;
+  }
+  .data-table td {
+    padding: 9px 9px;
+  }
 }
 </style>

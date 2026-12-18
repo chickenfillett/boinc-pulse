@@ -30,7 +30,7 @@ pub async fn download_update(asset_url: String) -> Result<(), String> {
 /// Windows/Linux: the release asset is a raw binary; write over the current
 /// exe and relaunch. On Windows this function never returns.
 ///
-/// macOS: the release asset is a `.dmg` containing `Fresco.app`. Mount the DMG,
+/// macOS: the release asset is a `.dmg` containing `BOINC Pulse.app`. Mount the DMG,
 /// copy the new `.app` to a sibling of the current install, atomically swap,
 /// then spawn a detached `open` on the new bundle and exit. This function
 /// never returns on macOS either.
@@ -196,12 +196,12 @@ async fn macos_update(asset_url: String) -> Result<bool, String> {
         .ok_or_else(|| "App has no parent directory".to_string())?;
     if !is_writable(parent) {
         return Err(format!(
-            "Cannot update: no write access to {}. Install Fresco in a user-writable location or update manually from the Releases page.",
+            "Cannot update: no write access to {}. Install BOINC Pulse in a user-writable location or update manually from the Releases page.",
             parent.display()
         ));
     }
 
-    let dmg_path = std::env::temp_dir().join("fresco_update.dmg");
+    let dmg_path = std::env::temp_dir().join("boinc_pulse_update.dmg");
     let _ = std::fs::remove_file(&dmg_path);
     download_file_to(&asset_url, &dmg_path).await?;
 
@@ -247,7 +247,7 @@ fn macos_install_from_mount(mount: &str, app_root: &Path) -> Result<(), String> 
 
 #[cfg(target_os = "macos")]
 fn find_app_root(exe: &Path) -> Result<PathBuf, String> {
-    // Expected layout: <.../Fresco.app>/Contents/MacOS/<binary>.
+    // Expected layout: <.../BOINC Pulse.app>/Contents/MacOS/<binary>.
     // Walk up at most 4 parents looking for the `.app` directory.
     let mut cur = exe.to_path_buf();
     for _ in 0..4 {
@@ -294,7 +294,7 @@ fn hdiutil_attach(dmg: &Path) -> Result<String, String> {
     }
 
     // Parse the plist manually: look for the first `<string>/Volumes/...</string>`.
-    // hdiutil emits one such entry per mounted volume; a Fresco DMG has exactly one.
+    // hdiutil emits one such entry per mounted volume; a BOINC Pulse DMG has exactly one.
     let stdout = String::from_utf8_lossy(&output.stdout);
     for line in stdout.lines() {
         let trimmed = line.trim();
@@ -344,7 +344,7 @@ fn xattr_clear_recursive(path: &Path) {
 #[cfg(target_os = "macos")]
 fn is_writable(path: &Path) -> bool {
     use std::fs::File;
-    let probe = path.join(".fresco_update_write_probe");
+    let probe = path.join(".boincpulse_update_write_probe");
     match File::create(&probe) {
         Ok(_) => {
             let _ = std::fs::remove_file(&probe);
@@ -400,33 +400,33 @@ mod tests {
 
     #[test]
     fn find_app_root_walks_three_levels_up() {
-        let exe = PathBuf::from("/Applications/Fresco.app/Contents/MacOS/fresco");
+        let exe = PathBuf::from("/Applications/BOINC Pulse.app/Contents/MacOS/boinc-pulse");
         assert_eq!(
             find_app_root(&exe).unwrap(),
-            PathBuf::from("/Applications/Fresco.app")
+            PathBuf::from("/Applications/BOINC Pulse.app")
         );
     }
 
     #[test]
     fn find_app_root_handles_renamed_app() {
-        let exe = PathBuf::from("/Users/bob/Apps/MyFresco.app/Contents/MacOS/fresco");
+        let exe = PathBuf::from("/Users/bob/Apps/My BOINC Pulse.app/Contents/MacOS/boinc-pulse");
         assert_eq!(
             find_app_root(&exe).unwrap(),
-            PathBuf::from("/Users/bob/Apps/MyFresco.app")
+            PathBuf::from("/Users/bob/Apps/My BOINC Pulse.app")
         );
     }
 
     #[test]
     fn find_app_root_rejects_non_bundle_exe() {
-        let exe = PathBuf::from("/usr/local/bin/fresco");
+        let exe = PathBuf::from("/usr/local/bin/boinc-pulse");
         assert!(find_app_root(&exe).is_err());
     }
 
     #[test]
     fn shell_escape_wraps_plain_path() {
         assert_eq!(
-            shell_escape("/Applications/Fresco.app"),
-            "'/Applications/Fresco.app'"
+            shell_escape("/Applications/BOINC Pulse.app"),
+            "'/Applications/BOINC Pulse.app'"
         );
     }
 

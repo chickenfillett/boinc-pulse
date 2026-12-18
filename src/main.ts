@@ -32,7 +32,7 @@ async function bootstrap() {
 }
 
 bootstrap().catch((error: unknown) => {
-  console.error("[Fresco] bootstrap failed:", error);
+  console.error("[BOINC Pulse] bootstrap failed:", error);
 
   const container = document.getElementById("app");
   if (!container) return;
@@ -78,7 +78,7 @@ bootstrap().catch((error: unknown) => {
     fontSize: "1.5rem",
     color: "#ff6b6b",
   });
-  heading.textContent = "Failed to start Fresco";
+  heading.textContent = "Failed to start BOINC Pulse";
 
   const description = document.createElement("p");
   Object.assign(description.style, { margin: "0 0 1.5rem", lineHeight: "1.6" });

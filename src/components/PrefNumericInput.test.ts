@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import { setActivePinia, createPinia } from "pinia";
 import PrefNumericInput from "./PrefNumericInput.vue";
-import { usePreferencesStore } from "../stores/preferences";
 import type { GlobalPreferences } from "../types/boinc";
 
 vi.mock("@tauri-apps/api/core", () => ({
@@ -70,31 +69,32 @@ describe("PrefNumericInput", () => {
     expect(emitted![0][0]).toBe(80);
   });
 
-  describe("sourceType", () => {
-    // modelValue=0 means "no override" — sourceType is 'initial'
-    it("is 'initial' when modelValue is 0 (sentinel for no override)", () => {
+  describe("fallback behaviour", () => {
+    it("shows the BOINC default when modelValue is 0 (no override)", () => {
+      // max_ncpus_pct default = 100
       const wrapper = mountNumeric(0);
-      expect(wrapper.find(".source-dot").classes()).toContain("initial");
+      expect(
+        (wrapper.find("input").element as HTMLInputElement).value,
+      ).toBe("100");
     });
 
-    it("is 'override' when value differs from default and no file value", () => {
+    it("prefers a non-zero modelValue over the BOINC default", () => {
       const wrapper = mountNumeric(50);
-      expect(wrapper.find(".source-dot").classes()).toContain("override");
+      expect(
+        (wrapper.find("input").element as HTMLInputElement).value,
+      ).toBe("50");
     });
 
-    it("is 'file' when value matches file preference", () => {
-      const store = usePreferencesStore();
-      store.filePrefs = { max_ncpus_pct: 50 } as GlobalPreferences;
+    it("emits 0 when the input is cleared", async () => {
       const wrapper = mountNumeric(50);
-      expect(wrapper.find(".source-dot").classes()).toContain("file");
+      await wrapper.find("input").setValue("");
+      expect(wrapper.emitted("update:modelValue")![0][0]).toBe(0);
     });
 
-    it("is 'override' when value differs from both default and file", () => {
-      const store = usePreferencesStore();
-      store.filePrefs = { max_ncpus_pct: 75 } as GlobalPreferences;
-      // value=50 differs from both file(75) and default(100)
+    it("ignores non-numeric input", async () => {
       const wrapper = mountNumeric(50);
-      expect(wrapper.find(".source-dot").classes()).toContain("override");
+      await wrapper.find("input").setValue("abc");
+      expect(wrapper.emitted("update:modelValue")).toBeFalsy();
     });
   });
 });

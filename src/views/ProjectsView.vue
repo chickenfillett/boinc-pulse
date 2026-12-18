@@ -195,12 +195,14 @@ const columns: ColumnDef<Project, unknown>[] = [
     id: "account",
     accessorFn: (row) => row.user_name,
     header: () => t("projects.col.account"),
+    meta: { class: "col-account" } satisfies ColumnMeta,
   },
   {
     id: "team",
     accessorFn: (row) => row.team_name,
     header: () => t("projects.col.team"),
     cell: (info) => (info.getValue() as string) || "---",
+    meta: { class: "col-team" } satisfies ColumnMeta,
   },
   {
     id: "totalCredit",
@@ -214,7 +216,7 @@ const columns: ColumnDef<Project, unknown>[] = [
     accessorFn: (row) => row.user_expavg_credit,
     header: () => t("projects.col.avgCredit"),
     cell: (info) => formatCredit(info.getValue() as number),
-    meta: { align: "right", class: "col-number" } satisfies ColumnMeta,
+    meta: { align: "right", class: "col-number col-avgCredit" } satisfies ColumnMeta,
   },
   {
     id: "resourceShare",
@@ -1031,7 +1033,9 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 .col-status {
-  min-width: 190px;
+  min-width: 118px;
+  max-width: 188px;
+  white-space: normal;
 }
 
 :deep(.status-stack) {
@@ -1084,12 +1088,13 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 .col-number {
-  font-family: monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
 .col-share {
-  min-width: 160px;
+  min-width: 104px;
 }
 
 :deep(.share-bar) {
@@ -1115,12 +1120,12 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 :deep(.share-text) {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
   white-space: nowrap;
   text-align: right;
-  min-width: 80px;
+  min-width: 56px;
 }
 
 /* Content layout */
@@ -1141,11 +1146,16 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 /* Side drawer */
 .drawer-panel {
-  width: 260px;
+  width: 268px;
   flex-shrink: 0;
-  background: var(--color-bg);
-  border-left: 1px solid var(--color-border);
-  padding: var(--space-md);
+  margin-left: 12px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  padding: 16px 14px;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
@@ -1164,10 +1174,10 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 .project-card {
   margin: 0 0 10px;
-  padding: 9px 11px;
-  background: var(--color-bg-tertiary);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
 }
 
 .project-card-head {
@@ -1275,29 +1285,35 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 .fab-group {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
+  right: 22px;
+  bottom: 22px;
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-float);
 }
 
 .fab {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   border: none;
-  background: var(--color-accent);
-  color: white;
+  background: linear-gradient(150deg, #c9ecff 0%, #6fc3ff 100%);
+  color: #06111f;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   box-shadow:
-    0 3px 5px -1px rgba(0, 0, 0, 0.2),
-    0 6px 10px 0 rgba(0, 0, 0, 0.14),
-    0 1px 18px 0 rgba(0, 0, 0, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 18px -6px rgba(80, 170, 255, 0.75);
   transition:
     background 0.2s ease,
     box-shadow 0.2s ease,
@@ -1305,30 +1321,93 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 .fab-small {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--color-bg-elevated, var(--color-bg));
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
   color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .fab:hover {
-  background: var(--color-accent-hover);
-  box-shadow:
-    0 5px 5px -3px rgba(0, 0, 0, 0.2),
-    0 8px 10px 1px rgba(0, 0, 0, 0.14),
-    0 3px 14px 2px rgba(0, 0, 0, 0.12);
-  transform: scale(1.05);
+  background: linear-gradient(150deg, #e2f4ff 0%, #8fd2ff 100%);
+  transform: translateY(-1px);
 }
 
 .fab-small:hover {
-  background: var(--color-accent-light);
+  background: rgba(155, 216, 255, 0.16);
   color: var(--color-accent);
-  border-color: var(--color-accent);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .fab:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
+}
+
+/* Progress / share bars */
+:deep(.share-track) {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+:deep(.share-fill) {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6fc3ff, #c9ecff);
+  box-shadow: 0 0 8px rgba(111, 195, 255, 0.4);
+}
+
+.projects-view :deep(.data-table th),
+.projects-view :deep(.data-table td) {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+@media (max-width: 1320px) {
+  .source-label {
+    display: none;
+  }
+  .source-badge {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 50%;
+  }
+}
+
+@media (max-width: 1279px) {
+  .projects-view :deep(.data-table .col-source) {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .projects-view :deep(.data-table .col-avgCredit) {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .projects-view :deep(.data-table .col-team) {
+    display: none;
+  }
+  .fab-group {
+    right: 14px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+    padding: 5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .projects-view :deep(.data-table .col-account),
+  .projects-view :deep(.data-table .col-share) {
+    display: none;
+  }
+  .col-status {
+    min-width: 0;
+    max-width: 150px;
+  }
 }
 </style>

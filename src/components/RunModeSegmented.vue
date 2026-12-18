@@ -61,10 +61,12 @@ function onClick(current: number | null, target: number) {
 .segmented {
   display: flex;
   flex: 1;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--color-bg);
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 1px 2px rgba(2, 6, 16, 0.25);
 }
 
 .segment {
@@ -72,35 +74,35 @@ function onClick(current: number | null, target: number) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 0;
+  padding: 3px 0;
   background: transparent;
   border: none;
-  border-right: 1px solid var(--color-border);
+  border-radius: 999px;
   color: var(--color-text-tertiary);
   cursor: pointer;
   transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
-}
-
-.segment:last-child {
-  border-right: none;
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .segment:hover:not(.active) {
-  background: var(--color-bg-secondary);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--color-text-primary);
 }
 
 .segment.active {
-  background: var(--color-accent-light);
-  color: var(--color-text-secondary);
+  background: rgba(155, 216, 255, 0.22);
+  color: var(--color-accent);
   cursor: default;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 12px rgba(111, 195, 255, 0.32);
 }
 
 .segment:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
+  outline-offset: 1px;
 }
 
 .segment svg {

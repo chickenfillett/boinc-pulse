@@ -113,7 +113,7 @@ const dayEnabled = ref<boolean[]>([
   false,
   false,
 ]);
-const PER_DAY_STORAGE_KEY = "fresco.schedulePrefs.perDayExpanded";
+const PER_DAY_STORAGE_KEY = "boinc-pulse.schedulePrefs.perDayExpanded";
 const perDayExpanded = ref(
   localStorage.getItem(PER_DAY_STORAGE_KEY) === "true",
 );
@@ -1326,5 +1326,101 @@ async function save() {
   background: var(--color-bg);
   font-size: var(--font-size-md);
   color: var(--color-text-primary);
+}
+
+/* ── Frosted-glass polish (BOINC Pulse redesign) ─────────────── */
+.prefs-dialog {
+  border-radius: 24px !important;
+  overflow: hidden;
+}
+
+.prefs-header {
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.prefs-header h3 {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.tabs {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 999px !important;
+  padding: 3px;
+  gap: 2px;
+}
+
+.tab {
+  border-radius: 999px !important;
+  padding: 6px 14px;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.tab:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.tab.active {
+  background: rgba(155, 216, 255, 0.2) !important;
+  color: var(--color-accent-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 12px rgba(111, 195, 255, 0.25);
+}
+
+.prefs-body {
+  padding: 14px 20px 16px;
+}
+
+.prefs-section {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 18px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.pref-group {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 14px !important;
+}
+
+.prefs-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 12px 20px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.toggle-switch {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 2px rgba(2, 6, 16, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+.toggle-switch.on {
+  background: linear-gradient(150deg, #c9ecff 0%, #6fc3ff 100%) !important;
+  box-shadow: 0 0 14px rgba(111, 195, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+.pref-row input[type="number"],
+.manager-select {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+}
+
+@media (max-width: 560px) {
+  .tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    white-space: nowrap;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .prefs-body {
+    padding: 12px 14px 14px;
+  }
 }
 </style>

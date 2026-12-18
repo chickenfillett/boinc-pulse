@@ -12,5 +12,5 @@ export function installMocks(): void {
   // Intercept all invoke() calls
   mockIPC((cmd, payload) => handleIpc(cmd, payload));
 
-  console.info("[fresco] IPC mocks installed — running in browser mode");
+  console.info("[boinc-pulse] IPC mocks installed — running in browser mode");
 }

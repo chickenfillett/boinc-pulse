@@ -1,65 +1,123 @@
 /*
- * BOINC Nexus — single dark theme.
+ * BOINC Pulse — design tokens & material system.
  *
- * Light mode was intentionally removed: this is a personal dashboard, not a
- * distributable app. Keeping one palette means native widgets (scrollbars,
- * date pickers, system tooltips) also render dark via `color-scheme`, which is
- * what made the browser's white tooltip / dropdown popups stand out.
+ * One dark, cool-toned frosted-glass theme. The backdrop is pure CSS
+ * (`.ambient-bg` in App.vue — layered radial gradient light blobs, no bitmap
+ * images); every surface floats above it as translucent glass:
+ *   translucent fill gradient + backdrop blur/saturate + 1px light border
+ *   + inset top highlight + soft deep shadow.
+ *
+ * Rules of the house:
+ *   - Components must not hardcode hex/rgba colours; use the tokens below.
+ *   - Need a new card? Just add class `glass` (or `glass glass-sm`).
+ *   - Only ONE accent hue (icy blue). Status colours are low-saturation and
+ *     mostly used for dots / thin indicators, never as large fills.
  */
 :root {
   color-scheme: dark;
 
-  /* Palette */
-  --color-bg: #000000;
-  --color-bg-secondary: #0a0a0f;
-  --color-bg-tertiary: #14141c;
-  --color-border: #24242f;
-  --color-border-light: #191922;
+  /* ── Canvas & surfaces ─────────────────────────────────────────── */
+  --color-bg: #070b14; /* deepest layer, matches .ambient-bg base */
+  --color-bg-secondary: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.105) 0%,
+    rgba(255, 255, 255, 0.045) 48%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  --color-bg-tertiary: rgba(255, 255, 255, 0.085);
+  --color-bg-elevated: linear-gradient(
+    165deg,
+    rgba(40, 56, 84, 0.72) 0%,
+    rgba(18, 27, 44, 0.78) 100%
+  );
+  --color-border: rgba(255, 255, 255, 0.125);
+  --color-border-light: rgba(255, 255, 255, 0.07);
 
-  /* Text: high contrast, but still three readable levels */
-  --color-text-primary: #f2f2f7;
-  --color-text-secondary: #c6c8d6;
-  --color-text-tertiary: #8e90a6;
+  /* ── Glass material ────────────────────────────────────────────── */
+  --glass-bg: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.115) 0%,
+    rgba(255, 255, 255, 0.05) 46%,
+    rgba(255, 255, 255, 0.032) 100%
+  );
+  --glass-bg-strong: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.17) 0%,
+    rgba(255, 255, 255, 0.075) 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  --glass-bg-soft: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(255, 255, 255, 0.028) 100%
+  );
+  --glass-blur: 26px;
+  --glass-blur-sm: 16px;
+  --glass-saturate: 165%;
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --glass-shadow: 0 22px 48px -22px rgba(2, 6, 16, 0.72), 0 3px 12px rgba(2, 6, 16, 0.28);
+  --glass-shadow-float: 0 30px 70px -24px rgba(2, 6, 16, 0.8), 0 6px 20px rgba(2, 6, 16, 0.35);
+  --glass-radius: 24px;
+  --glass-radius-sm: 16px;
 
-  --color-accent: #22d3ee;
-  --color-accent-hover: #67e8f9;
-  --color-accent-light: rgba(34, 211, 238, 0.16);
-  --color-danger: #ff5c7c;
-  --color-danger-hover: #ff7d97;
-  --color-danger-light: rgba(255, 92, 124, 0.15);
-  --color-success: #00e5a0;
-  --color-success-light: rgba(0, 229, 160, 0.15);
-  --color-success-text: #5cffc4;
-  --color-warning: #8a6a24;
-  --color-warning-light: rgba(138, 106, 36, 0.14);
-  --color-warning-text: #c9a349;
-  --color-danger-text: #ff9db0;
-  --color-accent-text: #7dd3fc;
+  /* ── Text ──────────────────────────────────────────────────────── */
+  --color-text-primary: rgba(255, 255, 255, 0.95);
+  --color-text-secondary: rgba(226, 236, 248, 0.72);
+  --color-text-tertiary: rgba(200, 214, 232, 0.5);
 
-  /* Toast (self-contained floating pills) */
-  --color-toast-success-bg: #064e3b;
-  --color-toast-success-text: #d1fae5;
-  --color-toast-error-bg: #7f1d1d;
-  --color-toast-error-text: #fee2e2;
+  /* ── Accent: one icy blue, plus low-saturation status hues ─────── */
+  --color-accent: #9bd8ff;
+  --color-accent-strong: #6fc3ff;
+  --color-accent-hover: #bde8ff;
+  --color-accent-light: rgba(155, 216, 255, 0.15);
+  --color-accent-text: #b9e3ff;
+  --color-danger: #ff8fa3;
+  --color-danger-hover: #ffb1c0;
+  --color-danger-light: rgba(255, 143, 163, 0.14);
+  --color-danger-text: #ffb3c1;
+  --color-success: #7ce0b8;
+  --color-success-light: rgba(124, 224, 184, 0.14);
+  --color-success-text: #9debcd;
+  --color-warning: #f0c674;
+  --color-warning-light: rgba(240, 198, 116, 0.14);
+  --color-warning-text: #f3d194;
 
-  /* Focus */
-  --color-focus-ring: #22d3ee;
+  /* Toast (floating glass pills) */
+  --color-toast-success-bg: rgba(26, 74, 60, 0.82);
+  --color-toast-success-text: #d8f8ea;
+  --color-toast-error-bg: rgba(96, 30, 44, 0.85);
+  --color-toast-error-text: #ffe3e8;
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --color-focus-ring: #9bd8ff;
+
+  /* ── Radius ────────────────────────────────────────────────────── */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md:
-    0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-  --shadow-lg:
-    0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  /* ── Elevation ─────────────────────────────────────────────────── */
+  --shadow-sm: 0 1px 3px rgba(2, 6, 16, 0.35);
+  --shadow-md: 0 8px 24px -10px rgba(2, 6, 16, 0.55);
+  --shadow-lg: 0 24px 56px -20px rgba(2, 6, 16, 0.72), 0 4px 14px rgba(2, 6, 16, 0.3);
 
-  /* Font sizes */
+  /* ── Typography ────────────────────────────────────────────────── */
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei",
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:
+    "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, Menlo, Consolas,
+    monospace;
+
+  --font-hero: 300 52px/1.05 var(--font-sans);
+  --font-metric: 300 34px/1.1 var(--font-sans);
+  --font-label: 500 11px/1.3 var(--font-sans);
+
   --font-size-xs: 11px;
   --font-size-sm: 12px;
   --font-size-md: 13px;
@@ -68,7 +126,7 @@
   --font-size-xl: 18px;
   --font-size-2xl: 20px;
 
-  /* Spacing */
+  /* ── Spacing ───────────────────────────────────────────────────── */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
@@ -76,14 +134,17 @@
   --space-xl: 24px;
   --space-2xl: 32px;
 
-  /* Sidebar */
-  --sidebar-width: 200px;
+  /* ── Shell metrics ─────────────────────────────────────────────── */
+  --sidebar-width: 136px; /* icon rail + room for labels on wide screens */
+  --rail-width: 76px;
+  --header-height: 60px;
+  --shell-gap: 14px;
 
-  /* Breakpoints (CSS cannot use vars in @media, so documented here):
-     Mobile:  < 768px  — sidebar collapses to hamburger overlay
-     Desktop: >= 768px — standard sidebar layout */
+  /* Breakpoints (CSS vars can't be used in @media):
+     Compact (bottom tab bar):  < 900px
+     Wide (icon rail + labels): >= 1080px */
 
-  /* Z-index layers */
+  /* ── Z-index ───────────────────────────────────────────────────── */
   --z-content: 9;
   --z-sidebar-overlay: 10;
   --z-nav-header: 21;
@@ -92,12 +153,82 @@
   --z-toast: 9999;
   --z-update-banner: 900;
 
-  /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-normal: 200ms ease;
+  /* ── Motion ────────────────────────────────────────────────────── */
+  --transition-fast: 160ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  --transition-normal: 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  --transition-spring: 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* macOS-style thin scrollbars */
+/* ═══════════════════════════════════════════════════════════════════
+   Glass utility classes — reuse these instead of hand-rolling surfaces
+   ═══════════════════════════════════════════════════════════════════ */
+
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+.glass-sm {
+  border-radius: var(--glass-radius-sm);
+}
+
+/* Dialogs, sheets, popovers — denser fill so text stays readable over any content */
+.glass-panel {
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(34px) saturate(175%);
+  backdrop-filter: blur(34px) saturate(175%);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-float);
+}
+
+.glass-soft {
+  background: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(150%);
+  backdrop-filter: blur(var(--glass-blur-sm)) saturate(150%);
+  border: 1px solid var(--glass-border-light);
+  border-radius: var(--glass-radius-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font: var(--font-label);
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.glass-divider {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14) 18%,
+    rgba(255, 255, 255, 0.14) 82%,
+    transparent
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Scrollbars — thin, translucent, no track
+   ═══════════════════════════════════════════════════════════════════ */
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -108,14 +239,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-tertiary);
+  background: rgba(255, 255, 255, 0.3);
   border: 2px solid transparent;
   background-clip: content-box;
 }
@@ -124,16 +255,19 @@
   background: transparent;
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   Form controls shared across views
+   ═══════════════════════════════════════════════════════════════════ */
+
 input[type="checkbox"] {
   -webkit-appearance: none;
   appearance: none;
   position: relative;
   width: 16px;
   height: 16px;
-  border: 1.5px solid var(--color-text-tertiary);
-  border-radius: 4px;
-  background: var(--color-bg);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
   cursor: pointer;
   flex-shrink: 0;
   transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
@@ -145,9 +279,9 @@ input[type="checkbox"]:focus-visible {
 }
 
 input[type="checkbox"]:checked {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  background: var(--color-accent-strong);
+  border-color: var(--color-accent-strong);
+  box-shadow: 0 0 12px rgba(111, 195, 255, 0.45);
 }
 
 input[type="checkbox"]:checked::after {
@@ -157,14 +291,167 @@ input[type="checkbox"]:checked::after {
   top: 45%;
   width: 5px;
   height: 9px;
-  border: solid #ffffff;
-  border-width: 0 1.5px 1.5px 0;
+  border: solid #06111f;
+  border-width: 0 1.6px 1.6px 0;
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-/* === BOINC Nexus: numeric alignment for dashboard readability === */
-.prop-value, .info-value, .summary-value, .legend-value, .center-value,
-.range-value, .source-value, .trigger-value, td .credit, .stat-value {
+/* ═══════════════════════════════════════════════════════════════════
+   Legacy surface uplift — turns every remaining opaque panel into the
+   same frosted material as the new shell. These overrides are
+   intentional: legacy scoped styles hard-code `--color-bg` (the solid
+   canvas) for cards, dialogs and inputs, which reads as flat black once
+   the ambient gradient sits behind the UI.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Glass cards / panels */
+:is(
+    .card,
+    .info-card,
+    .stat-card,
+    .chart-card,
+    .share-card,
+    .machine-card,
+    .primary-task,
+    .summary-card,
+    .breakdown-section,
+    .notice-card,
+    .connect-card
+  ) {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: var(--glass-highlight), var(--glass-shadow) !important;
+}
+
+/* Dialogs, popovers & floating sheets */
+:is(
+    .about-dialog,
+    .onboarding-dialog,
+    .dialog,
+    .wizard,
+    .exit-dialog,
+    .props-dialog,
+    .logflags-dialog,
+    .options-dialog,
+    .prefs-dialog,
+    .proxy-dialog,
+    .picker-dialog,
+    .history-dialog,
+    .context-menu,
+    .pref-source-popover
+  ) {
+  background: var(--glass-bg-strong) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(175%) !important;
+  backdrop-filter: blur(34px) saturate(175%) !important;
+  border-color: var(--glass-border-strong) !important;
+  box-shadow: var(--glass-highlight), var(--glass-shadow-float) !important;
+}
+
+/* Slightly bluer glass for modal dialogs so they read as lifted, not grey */
+:is(
+    .about-dialog,
+    .prefs-dialog,
+    .dialog,
+    .wizard,
+    .onboarding-dialog,
+    .exit-dialog,
+    .props-dialog,
+    .logflags-dialog,
+    .options-dialog,
+    .proxy-dialog,
+    .picker-dialog,
+    .history-dialog
+  ) {
+  background: linear-gradient(
+    165deg,
+    rgba(44, 66, 108, 0.78) 0%,
+    rgba(22, 38, 70, 0.82) 55%,
+    rgba(12, 22, 44, 0.88) 100%
+  ) !important;
+}
+
+/* Inputs that painted themselves with the solid canvas colour */
+:is(
+    .field-input,
+    .search-input,
+    .option-select,
+    .manager-select,
+    .col-option,
+    .auth-tab,
+    .noproxy-add-input,
+    .noproxy-add-btn,
+    .recent-btn,
+    .scope-select
+  ),
+  .pref-row input[type="number"],
+  .proxy-dialog .pref-row input[type="number"],
+  .logflags-dialog .pref-row input[type="number"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Active pills inside legacy segmented controls */
+.segmented-control .segment.active,
+.mode-toggle .toggle-btn.active,
+.proxy-dialog .segment.active {
+  background: rgba(155, 216, 255, 0.2) !important;
+  color: var(--color-accent-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Legacy segmented controls become glass pills */
+:is(.segmented-control, .mode-toggle) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px !important;
+  padding: 2px;
+}
+:is(.segmented-control, .mode-toggle) .segment,
+:is(.segmented-control, .mode-toggle) .toggle-btn {
+  border-radius: 999px !important;
+  border: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Numeric alignment
+   ═══════════════════════════════════════════════════════════════════ */
+
+.prop-value,
+.info-value,
+.summary-value,
+.legend-value,
+.center-value,
+.range-value,
+.source-value,
+.trigger-value,
+td .credit,
+.stat-value {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Accessibility fallbacks
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-panel,
+  .glass-soft {
+    background: rgba(16, 22, 34, 0.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

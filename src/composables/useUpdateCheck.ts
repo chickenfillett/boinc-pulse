@@ -5,7 +5,7 @@ import { useManagerSettingsStore } from "../stores/managerSettings";
 import { getOS, getArch, platformAssetPattern } from "./usePlatform";
 
 const GITHUB_API_URL =
-  "https://api.github.com/repos/AufarZakiev/Fresco/releases/latest";
+  "https://api.github.com/repos/chickenfillett/boinc-pulse/releases/latest";
 
 interface GitHubAsset {
   name: string;
@@ -33,8 +33,8 @@ const downloading = ref(false);
 const downloaded = ref(false);
 const downloadError = ref("");
 
-const lastCheckTimestamp = useLocalStorage("fresco-last-update-check", 0);
-const dismissedDate = useLocalStorage("fresco-update-dismissed", "");
+const lastCheckTimestamp = useLocalStorage("boinc-pulse-last-update-check", 0);
+const dismissedDate = useLocalStorage("boinc-pulse-update-dismissed", "");
 
 // Fetch build time eagerly so About dialog shows it immediately
 invoke("get_build_time").then((bt) => {

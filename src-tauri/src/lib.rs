@@ -1071,7 +1071,7 @@ fn is_manager_plist_name(name: &str) -> bool {
     (lower.starts_with("edu.berkeley.boinc.manager")
         || lower.contains("boincmanager")
         || lower.contains("boinc.manager"))
-        && !lower.ends_with(".fresco-disabled")
+        && !lower.ends_with(".boincpulse-disabled")
 }
 
 /// Filenames that indicate a BOINC Manager XDG autostart entry on Linux.
@@ -1084,7 +1084,7 @@ fn is_manager_desktop_name(name: &str) -> bool {
         return false;
     }
     (lower.contains("boincmgr") || lower.contains("boinc-manager") || lower == "boinc.desktop")
-        && !lower.ends_with(".fresco-disabled")
+        && !lower.ends_with(".boincpulse-disabled")
 }
 
 /// Scan a list of directories for the first file whose name satisfies `predicate`.
@@ -1229,7 +1229,7 @@ fn windows_detect_startup_shortcut() -> Option<ManagerAutostartInfo> {
         let lower = name.to_ascii_lowercase();
         lower.ends_with(".lnk")
             && (lower.contains("boincmgr") || lower.contains("boinc manager"))
-            && !lower.ends_with(".fresco-disabled")
+            && !lower.ends_with(".boincpulse-disabled")
     };
     find_first_matching_file(&[startup], predicate)
         .map(|path| ManagerAutostartInfo::WindowsStartupShortcut {
@@ -1284,12 +1284,12 @@ fn validate_autostart_path(
     Ok(())
 }
 
-/// Rename `path` to `path + ".fresco-disabled"`, replacing any existing
+/// Rename `path` to `path + ".boincpulse-disabled"`, replacing any existing
 /// disabled file from a previous run.
 #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows", test))]
 fn rename_with_disabled_suffix(path: &std::path::Path) -> std::io::Result<std::path::PathBuf> {
     let mut new_name = path.file_name().unwrap_or_default().to_os_string();
-    new_name.push(".fresco-disabled");
+    new_name.push(".boincpulse-disabled");
     let dest = path.with_file_name(new_name);
     if dest.exists() {
         std::fs::remove_file(&dest)?;
@@ -1414,7 +1414,7 @@ fn disable_boinc_manager_autostart(info: ManagerAutostartInfo) -> Result<(), Str
                     let lower = name.to_ascii_lowercase();
                     lower.ends_with(".lnk")
                         && (lower.contains("boincmgr") || lower.contains("boinc manager"))
-                        && !lower.ends_with(".fresco-disabled")
+                        && !lower.ends_with(".boincpulse-disabled")
                 })?;
                 rename_with_disabled_suffix(path)
                     .map_err(|e| format!("Failed to rename {lnk_path}: {e}"))?;
@@ -1466,7 +1466,7 @@ mod manager_autostart_tests {
 
         // Previously-disabled files are ignored so re-runs don't loop.
         assert!(!is_manager_plist_name(
-            "edu.berkeley.boinc.Manager.plist.fresco-disabled"
+            "edu.berkeley.boinc.Manager.plist.boincpulse-disabled"
         ));
         assert!(!is_manager_plist_name("unrelated.plist"));
     }
@@ -1476,7 +1476,7 @@ mod manager_autostart_tests {
         assert!(is_manager_desktop_name("boincmgr.desktop"));
         assert!(is_manager_desktop_name("boinc-manager.desktop"));
         assert!(is_manager_desktop_name("BOINCMgr.desktop"));
-        assert!(!is_manager_desktop_name("boincmgr.desktop.fresco-disabled"));
+        assert!(!is_manager_desktop_name("boincmgr.desktop.boincpulse-disabled"));
         assert!(!is_manager_desktop_name("firefox.desktop"));
         assert!(!is_manager_desktop_name("boincmgr.txt"));
     }
@@ -1595,7 +1595,7 @@ mod manager_autostart_tests {
         .unwrap();
 
         assert!(!path.exists());
-        assert!(path.with_file_name("boinc-manager.desktop.fresco-disabled").exists());
+        assert!(path.with_file_name("boinc-manager.desktop.boincpulse-disabled").exists());
     }
 
     #[cfg(target_os = "macos")]
@@ -1612,7 +1612,7 @@ mod manager_autostart_tests {
 
         assert!(!path.exists());
         assert!(path
-            .with_file_name("edu.berkeley.boinc.Manager.plist.fresco-disabled")
+            .with_file_name("edu.berkeley.boinc.Manager.plist.boincpulse-disabled")
             .exists());
     }
 }
@@ -1717,7 +1717,7 @@ fn launch_remote_desktop(addr: String) -> Result<(), String> {
 
 #[tauri::command]
 fn get_build_time() -> String {
-    option_env!("FRESCO_BUILD_TIME")
+    option_env!("BOINC_PULSE_BUILD_TIME")
         .unwrap_or("dev")
         .to_string()
 }
