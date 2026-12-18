@@ -99,7 +99,7 @@ jobs:
           **Previous:** \`${TRACKED}\`
           **Latest:** \`${LATEST}\`
 
-          The following RPC contract files have changed. Review the diffs below and update Fresco's RPC parsing if needed.
+          The following RPC contract files have changed. Review the diffs below and update BOINC Pulse's RPC parsing if needed.
 
           <details>
           <summary>Diff (first 500 lines)</summary>
@@ -112,7 +112,7 @@ jobs:
 
           ### Action items
           - [ ] Review XML format changes in the diff
-          - [ ] Update Fresco RPC parsing code if needed
+          - [ ] Update BOINC Pulse RPC parsing code if needed
           - [ ] Update \`.boinc-release\` to \`${LATEST}\`
           EOF
           )"

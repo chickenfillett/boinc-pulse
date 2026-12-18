@@ -2,9 +2,9 @@ name: Build
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -110,7 +110,7 @@ jobs:
       - name: Build Tauri
         uses: tauri-apps/tauri-action@v0
         env:
-          FRESCO_BUILD_TIME: ${{ needs.lint.outputs.build_time }}
+          BOINC_PULSE_BUILD_TIME: ${{ needs.lint.outputs.build_time }}
           # Override Tauri's default "skip DMG Finder prettifying on CI" — without this
           # the macOS DMG ships without background image and custom icon positions.
           TAURI_BUNDLER_DMG_IGNORE_CI: ${{ startsWith(matrix.platform, 'macos') && 'true' || '' }}
@@ -121,7 +121,7 @@ jobs:
         if: startsWith(matrix.platform, 'ubuntu')
         uses: actions/upload-artifact@v4
         with:
-          name: fresco-${{ matrix.target }}
+          name: boinc-pulse-${{ matrix.target }}
           path: src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
           if-no-files-found: error
 
@@ -129,7 +129,7 @@ jobs:
         if: startsWith(matrix.platform, 'macos')
         uses: actions/upload-artifact@v4
         with:
-          name: fresco-${{ matrix.target }}
+          name: boinc-pulse-${{ matrix.target }}
           path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           if-no-files-found: error
 
@@ -137,13 +137,13 @@ jobs:
         if: startsWith(matrix.platform, 'windows')
         uses: actions/upload-artifact@v4
         with:
-          name: fresco-${{ matrix.target }}
-          path: src-tauri/target/${{ matrix.target }}/release/fresco.exe
+          name: boinc-pulse-${{ matrix.target }}
+          path: src-tauri/target/${{ matrix.target }}/release/boinc-pulse.exe
           if-no-files-found: error
 
   release:
     needs: [lint, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -158,14 +158,14 @@ jobs:
         run: |
           mkdir -p release
           # Linux
-          cp artifacts/fresco-x86_64-unknown-linux-gnu/*.AppImage release/Fresco_Linux_x86_64.AppImage
-          cp artifacts/fresco-aarch64-unknown-linux-gnu/*.AppImage release/Fresco_Linux_ARM64.AppImage
+          cp artifacts/boinc-pulse-x86_64-unknown-linux-gnu/*.AppImage release/BOINC-Pulse_Linux_x86_64.AppImage
+          cp artifacts/boinc-pulse-aarch64-unknown-linux-gnu/*.AppImage release/BOINC-Pulse_Linux_ARM64.AppImage
           # macOS
-          cp artifacts/fresco-aarch64-apple-darwin/*.dmg release/Fresco_macOS_ARM64.dmg
-          cp artifacts/fresco-x86_64-apple-darwin/*.dmg release/Fresco_macOS_x86_64.dmg
+          cp artifacts/boinc-pulse-aarch64-apple-darwin/*.dmg release/BOINC-Pulse_macOS_ARM64.dmg
+          cp artifacts/boinc-pulse-x86_64-apple-darwin/*.dmg release/BOINC-Pulse_macOS_x86_64.dmg
           # Windows
-          cp artifacts/fresco-x86_64-pc-windows-msvc/fresco.exe release/Fresco_Windows_x86_64.exe
-          cp artifacts/fresco-aarch64-pc-windows-msvc/fresco.exe release/Fresco_Windows_ARM64.exe
+          cp artifacts/boinc-pulse-x86_64-pc-windows-msvc/boinc-pulse.exe release/BOINC-Pulse_Windows_x86_64.exe
+          cp artifacts/boinc-pulse-aarch64-pc-windows-msvc/boinc-pulse.exe release/BOINC-Pulse_Windows_ARM64.exe
 
       - name: Delete existing release
         env:
@@ -182,24 +182,24 @@ jobs:
 
           | Platform | Asset |
           |----------|-------|
-          | macOS (Apple Silicon) | `Fresco_macOS_ARM64.dmg` |
-          | macOS (Intel) | `Fresco_macOS_x86_64.dmg` |
-          | Windows (x86_64) | `Fresco_Windows_x86_64.exe` |
-          | Windows (ARM64) | `Fresco_Windows_ARM64.exe` |
-          | Linux (x86_64) | `Fresco_Linux_x86_64.AppImage` |
-          | Linux (ARM64) | `Fresco_Linux_ARM64.AppImage` |
+          | macOS (Apple Silicon) | `BOINC-Pulse_macOS_ARM64.dmg` |
+          | macOS (Intel) | `BOINC-Pulse_macOS_x86_64.dmg` |
+          | Windows (x86_64) | `BOINC-Pulse_Windows_x86_64.exe` |
+          | Windows (ARM64) | `BOINC-Pulse_Windows_ARM64.exe` |
+          | Linux (x86_64) | `BOINC-Pulse_Linux_x86_64.AppImage` |
+          | Linux (ARM64) | `BOINC-Pulse_Linux_ARM64.AppImage` |
 
           ### First launch on macOS
 
-          Fresco is not yet signed with an Apple Developer ID, so macOS blocks the first launch.
-          Expected dialog: **"Fresco cannot be opened because the developer cannot be verified."**
+          BOINC Pulse is not yet signed with an Apple Developer ID, so macOS blocks the first launch.
+          Expected dialog: **"BOINC Pulse cannot be opened because the developer cannot be verified."**
 
           1. Click **Done** in the warning.
           2. Open **System Settings → Privacy & Security**.
-          3. Scroll to the bottom and click **Open Anyway** next to Fresco.
+          3. Scroll to the bottom and click **Open Anyway** next to BOINC Pulse.
           4. Confirm in the follow-up prompt.
 
-          macOS remembers the approval — subsequent launches open Fresco with a normal double-click.
+          macOS remembers the approval — subsequent launches open BOINC Pulse with a normal double-click.
 
           ---
           EOF
