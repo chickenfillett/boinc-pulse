@@ -104,7 +104,7 @@ function onInput(event: Event) {
   font-size: var(--font-size-md);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(10, 10, 13, 0.78);
   color: var(--color-text-primary);
   transition: border-color var(--transition-fast), background var(--transition-fast);
 }

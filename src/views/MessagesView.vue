@@ -480,10 +480,15 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  padding: 0 var(--space-lg);
+  padding: 8px 12px;
   margin-bottom: var(--space-sm);
   flex-wrap: wrap;
   flex-shrink: 0;
+  border-radius: 16px;
+  background: rgba(24, 24, 28, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(16px) saturate(var(--glass-saturate));
 }
 
 .filter-group {
@@ -506,7 +511,7 @@ onUnmounted(() => {
 
 .search-input:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
 }
 
 .segmented-control {
@@ -586,7 +591,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 5px;
   font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   cursor: pointer;
   white-space: nowrap;
 }

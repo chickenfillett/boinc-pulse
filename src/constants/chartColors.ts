@@ -1,17 +1,17 @@
 /**
- * 全应用统一的图表/标识调色板 —— 与磨砂玻璃主题配套的低饱和冷色系。
- * 冰蓝是唯一主强调色，其余只作区分色，避免高饱和“霓虹全家桶”。
- * 任何图表、占比环、图例都从这里取色，保证同一实体在不同页面颜色一致。
+ * 全应用统一的图表/标识调色板 —— 与黑白磨砂玻璃主题配套的灰阶色系。
+ * 只用白 / 灰 / 黑拉开层次，不给页面增加额外色相；任何图表、占比环、
+ * 图例都从这里取色，保证同一实体在不同页面颜色一致。
  */
 export const CHART_PALETTE = [
-  "#9bd8ff", // ice blue
-  "#7ce0b8", // mint
-  "#b3aefc", // periwinkle
-  "#f0c674", // amber
-  "#6fc3ff", // deep ice
-  "#a7e3d4", // pale mint
-  "#ffb3c1", // rose (low-saturation)
-  "#e3d6a8", // sand
+  "#f5f5f6", // silver white
+  "#a3a3a9", // mid grey
+  "#727279", // graphite
+  "#d2d2d5", // light grey
+  "#8a8a91", // slate grey
+  "#bdbdc2", // ash
+  "#5e5e65", // charcoal
+  "#e4e4e6", // off-white
 ] as const;
 
 /** 用户/主机两个基础序列的固定色，保证跨页面语义一致。 */

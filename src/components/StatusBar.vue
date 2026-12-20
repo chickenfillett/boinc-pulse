@@ -28,7 +28,7 @@ const hasContent = computed(() => !!taskSuspendText.value || !!gpuSuspendText.va
 </template>
 
 <style scoped>
-/* Floating frosted amber pill — sits above the bottom edge / tab bar. */
+/* Floating smoked-glass pill — sits above the bottom edge / tab bar. */
 .status-bar {
   position: fixed;
   bottom: 16px;
@@ -41,11 +41,11 @@ const hasContent = computed(() => !!taskSuspendText.value || !!gpuSuspendText.va
   gap: 14px;
   padding: 7px 18px;
   border-radius: 999px;
-  background: rgba(46, 36, 16, 0.55);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid rgba(240, 198, 116, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 40px -18px rgba(0, 0, 0, 0.7);
+  background: rgba(26, 26, 29, 0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(20px) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 40px -18px rgba(0, 0, 0, 0.7);
   font-size: 11.5px;
   color: var(--color-warning-text);
   z-index: 25;

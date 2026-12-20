@@ -393,9 +393,16 @@ onKeyStroke("h", (e) => {
 
 .series-toggles {
   display: flex;
-  gap: var(--space-lg);
+  align-self: flex-start;
+  gap: 14px;
   margin-bottom: var(--space-md);
+  padding: 6px 14px;
   flex-wrap: wrap;
+  border-radius: 999px;
+  background: rgba(24, 24, 28, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(16px) saturate(var(--glass-saturate));
 }
 
 .series-toggle {

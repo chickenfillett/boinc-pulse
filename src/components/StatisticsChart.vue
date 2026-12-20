@@ -205,16 +205,17 @@ function tickLabel(value: number): string {
 const xLabels = computed(() => {
   const rows = visible.value;
   if (rows.length === 0) return [];
-  const count = Math.min(rows.length, 4);
-  const step = Math.max(1, Math.floor((rows.length - 1) / Math.max(1, count - 1)));
-  const picked: { index: number; label: string }[] = [];
-  for (let i = 0; i < rows.length; i += step) {
-    picked.push({ index: i, label: shortDate(rows[i].day) });
-    if (picked.length >= count) break;
-  }
+  // Width-aware tick count, then evenly distribute first→last so the final
+  // two labels never collide on narrow (mobile) plots.
+  const maxFit = Math.max(2, Math.floor(plotW.value / 56));
+  const count = Math.max(1, Math.min(rows.length, 4, maxFit));
+  if (count === 1) return [{ index: 0, label: shortDate(rows[0].day) }];
   const last = rows.length - 1;
-  if (picked[picked.length - 1]?.index !== last && picked.length < count + 1) {
-    picked.push({ index: last, label: shortDate(rows[last].day) });
+  const picked: { index: number; label: string }[] = [];
+  for (let i = 0; i < count; i++) {
+    const index = Math.round((i * last) / (count - 1));
+    if (picked[picked.length - 1]?.index === index) continue;
+    picked.push({ index, label: shortDate(rows[index].day) });
   }
   return picked;
 });
@@ -379,7 +380,7 @@ const latestTotal = computed(() => {
 
     <footer class="chart-legend">
       <span v-for="actor in activeActors" :key="actor" class="legend-item">
-        <span class="legend-dot" :style="{ background: SERIES[actor].color }"></span>
+        <span class="legend-swatch" :style="{ background: SERIES[actor].color }"></span>
         {{ t(SERIES[actor].labelKey) }}
       </span>
       <span v-if="isDelta && latestTotal > 0" class="legend-total">
@@ -503,9 +504,9 @@ const latestTotal = computed(() => {
   gap: 4px;
 }
 
-.legend-dot {
-  width: 6px;
-  height: 6px;
+.legend-swatch {
+  width: 12px;
+  height: 3px;
   border-radius: 2px;
 }
 

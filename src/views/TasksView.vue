@@ -721,8 +721,10 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
   align-items: center;
   gap: 5px;
   padding: 4px 8px;
-  background: transparent;
-  border: 1px solid var(--color-border);
+  background: rgba(26, 26, 30, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(14px) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   font-family: inherit;
@@ -906,8 +908,8 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
   border-radius: 50%;
   border: 1px solid var(--glass-border-strong);
   background: var(--glass-bg-strong);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(22px) saturate(var(--glass-saturate));
   color: var(--color-text-secondary);
   display: flex;
   align-items: center;
@@ -941,8 +943,7 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 :deep(.progress-fill) {
   border-radius: 999px;
-  background: linear-gradient(90deg, #6fc3ff, #c9ecff);
-  box-shadow: 0 0 8px rgba(111, 195, 255, 0.45);
+  background: linear-gradient(90deg, #8e8e94, #f2f2f3);
 }
 
 :deep(.progress-text) {

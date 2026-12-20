@@ -187,7 +187,7 @@ function onMouseDown(event: MouseEvent) {
 }
 
 .range-input {
-  --range-fill: color-mix(in srgb, var(--color-accent) 26%, transparent);
+  --range-fill: rgba(255, 255, 255, 0.11);
 
   width: min(132px, 42vw);
   padding: 6px 8px;
@@ -196,7 +196,7 @@ function onMouseDown(event: MouseEvent) {
   font-size: var(--font-size-md);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  background-color: rgba(255, 255, 255, 0.07);
+  background-color: rgba(10, 10, 13, 0.78);
   color: var(--color-text-primary);
   background-repeat: no-repeat;
   background-origin: padding-box;

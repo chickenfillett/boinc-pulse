@@ -291,10 +291,6 @@ const trendArea = computed(() => {
   if (pts.length < 2) return "";
   return `${trendLine.value} L${pts[pts.length - 1].x.toFixed(1)} ${TREND_H} L${pts[0].x.toFixed(1)} ${TREND_H} Z`;
 });
-const trendLastPoint = computed(
-  () => trendPoints.value[trendPoints.value.length - 1] ?? null,
-);
-
 const trendLatest = computed(() => {
   const vals = trendValues.value;
   return vals.length > 0 ? vals[vals.length - 1] : null;
@@ -477,8 +473,7 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
       <section v-if="primaryTask" class="hero glass">
         <header class="hero-top">
           <div class="eyebrow">
-            <span class="state-dot" :class="`tone-${runTone}`"></span>
-            <span class="eyebrow-text">{{ runStateLabel }}</span>
+            <span class="eyebrow-text" :class="`tone-${runTone}`">{{ runStateLabel }}</span>
             <span v-if="runningTasks.length > 0" class="eyebrow-dim">
               · {{ t("overview.taskCount", { n: runningTasks.length }) }}
             </span>
@@ -524,8 +519,8 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
             <svg viewBox="0 0 140 140" aria-hidden="true">
               <defs>
                 <linearGradient id="hero-ring-grad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#6fc3ff" />
-                  <stop offset="100%" stop-color="#c9ecff" />
+                  <stop offset="0%" stop-color="#8b8b91" />
+                  <stop offset="100%" stop-color="#ffffff" />
                 </linearGradient>
               </defs>
               <circle
@@ -593,8 +588,7 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
       <section v-else class="hero hero-empty glass">
         <div class="hero-top">
           <div class="eyebrow">
-            <span class="state-dot tone-idle"></span>
-            <span class="eyebrow-text">{{ runStateLabel }}</span>
+            <span class="eyebrow-text tone-idle">{{ runStateLabel }}</span>
           </div>
           <button
             type="button"
@@ -633,7 +627,7 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
                 cy="38"
                 :r="MINI_R"
                 fill="none"
-                stroke="#9bd8ff"
+                stroke="#ededee"
                 stroke-width="5.5"
                 stroke-linecap="round"
                 :stroke-dasharray="MINI_C"
@@ -655,7 +649,7 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
                 cy="38"
                 :r="MINI_R"
                 fill="none"
-                stroke="#7ce0b8"
+                stroke="#a9c4b4"
                 stroke-width="5.5"
                 stroke-linecap="round"
                 :stroke-dasharray="MINI_C"
@@ -681,7 +675,6 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
         <div class="card-head">
           <span class="card-eyebrow">{{ t("overview.machine.title") }}</span>
           <span class="health-state" :class="`tone-${overallTone}`">
-            <span class="state-dot" :class="`tone-${overallTone}`"></span>
             {{ overallLabel }}
           </span>
         </div>
@@ -774,8 +767,9 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
           {{ formatCreditParts(jobCounts.ok).value }}<em>{{ formatCreditParts(jobCounts.ok).unit }}</em>
         </div>
         <div class="metric-foot">
-          <span class="foot-dot ok"></span>{{ t("overview.okLabel") }} {{ jobCounts.ok.toLocaleString("zh-CN") }}
-          <span class="foot-dot bad"></span>{{ t("overview.errLabel") }} <span class="foot-bad">{{ jobCounts.err }}</span>
+          <span class="foot-ok">{{ t("overview.okLabel") }} {{ jobCounts.ok.toLocaleString("zh-CN") }}</span>
+          <span class="foot-sep">·</span>
+          <span class="foot-bad">{{ t("overview.errLabel") }} {{ jobCounts.err }}</span>
         </div>
       </div>
 
@@ -815,7 +809,6 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
                 :title="`${seg.name} · ${t('overview.share.open')}`"
                 @click="openProjectSite(seg.url)"
               >
-                <span class="legend-dot" :style="{ background: seg.color }"></span>
                 <span class="share-name">{{ seg.name }}</span>
                 <span class="share-pct">{{ formatPercent(seg.share) }}</span>
               </button>
@@ -850,12 +843,12 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
             <svg :viewBox="`0 0 ${TREND_W} ${TREND_H}`" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="trend-area-grad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#9bd8ff" stop-opacity="0.34" />
-                  <stop offset="100%" stop-color="#9bd8ff" stop-opacity="0" />
+                  <stop offset="0%" stop-color="#dcdcde" stop-opacity="0.3" />
+                  <stop offset="100%" stop-color="#dcdcde" stop-opacity="0" />
                 </linearGradient>
                 <linearGradient id="trend-line-grad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#6fc3ff" />
-                  <stop offset="100%" stop-color="#c9ecff" />
+                  <stop offset="0%" stop-color="#8c8c92" />
+                  <stop offset="100%" stop-color="#ffffff" />
                 </linearGradient>
               </defs>
               <line x1="0" :y1="TREND_H * 0.33" :x2="TREND_W" :y2="TREND_H * 0.33" class="grid-line" />
@@ -870,14 +863,6 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
                 vector-effect="non-scaling-stroke"
               />
             </svg>
-            <span
-              v-if="trendLastPoint"
-              class="trend-dot"
-              :style="{
-                left: `${(trendLastPoint.x / TREND_W) * 100}%`,
-                top: `${(trendLastPoint.y / TREND_H) * 100}%`,
-              }"
-            ></span>
           </div>
           <div class="trend-axis">
             <span v-for="label in trendAxisLabels" :key="label">{{ label }}</span>
@@ -1015,39 +1000,22 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
   color: var(--color-text-secondary);
 }
 .card-badge.tone-ok,
-.health-state.tone-ok {
+.health-state.tone-ok,
+.eyebrow-text.tone-ok {
   color: var(--color-success-text);
 }
 .card-badge.tone-warn,
-.health-state.tone-warn {
+.health-state.tone-warn,
+.eyebrow-text.tone-warn {
   color: var(--color-warning-text);
 }
 .card-badge.tone-bad,
-.health-state.tone-bad {
+.health-state.tone-bad,
+.eyebrow-text.tone-bad {
   color: var(--color-danger-text);
 }
-
-.state-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: var(--color-text-tertiary);
-}
-.state-dot.tone-ok {
-  background: var(--color-success);
-  box-shadow: 0 0 10px rgba(124, 224, 184, 0.9);
-}
-.state-dot.tone-warn {
-  background: var(--color-warning);
-  box-shadow: 0 0 10px rgba(240, 198, 116, 0.85);
-}
-.state-dot.tone-bad {
-  background: var(--color-danger);
-  box-shadow: 0 0 10px rgba(255, 143, 163, 0.85);
-}
-.state-dot.tone-idle {
-  background: var(--color-text-tertiary);
+.eyebrow-text.tone-idle {
+  color: var(--color-text-secondary);
 }
 
 .chip {
@@ -1063,7 +1031,7 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
   white-space: nowrap;
 }
 .chip-warn {
-  border-color: rgba(240, 198, 116, 0.35);
+  border-color: rgba(211, 191, 150, 0.38);
   background: var(--color-warning-light);
   color: var(--color-warning-text);
 }
@@ -1084,7 +1052,7 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
   padding: 16px 22px 14px;
   min-height: 250px;
   background:
-    radial-gradient(420px 260px at 88% 10%, rgba(155, 216, 255, 0.16), transparent 70%),
+    radial-gradient(420px 260px at 88% 10%, rgba(255, 255, 255, 0.1), transparent 70%),
     var(--glass-bg);
 }
 
@@ -1215,14 +1183,12 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 0 14px rgba(111, 195, 255, 0.18));
 }
 .ring-track {
   stroke: rgba(255, 255, 255, 0.09);
 }
 .ring-value-stroke {
   transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
-  filter: drop-shadow(0 0 6px rgba(155, 216, 255, 0.55));
 }
 .hero-ring-center {
   position: absolute;
@@ -1232,8 +1198,12 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
   align-items: center;
   justify-content: center;
   gap: 2px;
+  text-align: center;
 }
 .hero-pct {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
   font-size: 34px;
   font-weight: 300;
   line-height: 1;
@@ -1249,8 +1219,8 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
   margin-left: 1px;
 }
 .hero-ring-label {
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
   color: var(--color-text-tertiary);
 }
 
@@ -1305,8 +1275,7 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
 .mini-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6fc3ff, #c9ecff);
-  box-shadow: 0 0 10px rgba(111, 195, 255, 0.55);
+  background: linear-gradient(90deg, #8e8e94, #f2f2f3);
   transition: width 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .secondary-pct {
@@ -1383,15 +1352,18 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
-  align-content: center;
-  flex-wrap: wrap;
-  padding-top: 27px;
-  gap: 1px;
+  gap: 3px;
+  padding: 0;
+  text-align: center;
+  line-height: 1;
 }
 .mini-ring-value {
-  font-size: 22px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  font-size: 21px;
   font-weight: 300;
   line-height: 1;
   color: var(--color-text-primary);
@@ -1401,10 +1373,14 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
   font-style: normal;
   font-size: 11px;
   color: var(--color-text-tertiary);
+  margin-left: 1px;
 }
 .mini-ring-total {
   font-size: 11px;
+  line-height: 1;
   color: var(--color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-1px);
 }
 
 .rings-legend {
@@ -1504,14 +1480,14 @@ const miniSuccessOffset = computed(() => MINI_C * (1 - successRatio.value));
 .disk-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6fc3ff, #c9ecff);
+  background: linear-gradient(90deg, #8e8e94, #f4f4f5);
   transition: width 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .disk-fill.tone-warn {
-  background: linear-gradient(90deg, #d9a84e, #f3d194);
+  background: linear-gradient(90deg, #b3a17f, #e4d3b2);
 }
 .disk-fill.tone-bad {
-  background: linear-gradient(90deg, #e07a90, #ffb3c1);
+  background: linear-gradient(90deg, #b38d92, #e2bfc4);
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -1600,16 +1576,13 @@ button.metric:hover .metric-arrow {
   vector-effect: non-scaling-stroke;
 }
 .spark-line.accent {
-  stroke: #9bd8ff;
-  filter: drop-shadow(0 0 5px rgba(155, 216, 255, 0.55));
+  stroke: #f2f2f3;
 }
 .spark-line.mint {
-  stroke: #7ce0b8;
-  filter: drop-shadow(0 0 5px rgba(124, 224, 184, 0.45));
+  stroke: #b9b9bf;
 }
 .spark-line.violet {
-  stroke: #b3aefc;
-  filter: drop-shadow(0 0 5px rgba(179, 174, 252, 0.45));
+  stroke: #8f8f96;
 }
 
 .metric-foot {
@@ -1617,21 +1590,17 @@ button.metric:hover .metric-arrow {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--color-text-tertiary);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.foot-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-success);
-  box-shadow: 0 0 8px rgba(124, 224, 184, 0.8);
+.foot-ok {
+  color: var(--color-success-text);
 }
-.foot-dot.bad {
-  margin-left: 6px;
-  background: var(--color-danger);
-  box-shadow: 0 0 8px rgba(255, 143, 163, 0.7);
+.foot-sep {
+  color: var(--color-text-tertiary);
+  opacity: 0.7;
 }
 .foot-bad {
   color: var(--color-danger-text);
@@ -1664,7 +1633,6 @@ button.metric:hover .metric-arrow {
   width: 100%;
   height: 100%;
   display: block;
-  filter: drop-shadow(0 0 12px rgba(111, 195, 255, 0.14));
 }
 .donut-center {
   position: absolute;
@@ -1674,6 +1642,7 @@ button.metric:hover .metric-arrow {
   align-items: center;
   justify-content: center;
   gap: 1px;
+  text-align: center;
 }
 .donut-value {
   font-size: 21px;
@@ -1716,13 +1685,6 @@ button.metric:hover .metric-arrow {
   cursor: pointer;
   text-align: left;
   min-width: 0;
-}
-.legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow: 0 0 8px currentColor;
 }
 .share-name {
   flex: 1;
@@ -1812,20 +1774,11 @@ button.metric:hover .metric-arrow {
   stroke-dasharray: 3 5;
   vector-effect: non-scaling-stroke;
 }
-.trend-dot {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: #d6efff;
-  box-shadow: 0 0 0 4px rgba(155, 216, 255, 0.22), 0 0 16px rgba(155, 216, 255, 0.9);
-}
 .trend-axis {
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--color-text-tertiary);
   font-variant-numeric: tabular-nums;
 }
@@ -1890,7 +1843,7 @@ button.metric:hover .metric-arrow {
 .notice-icon.tone-warn {
   color: var(--color-warning);
   background: var(--color-warning-light);
-  border-color: rgba(240, 198, 116, 0.25);
+  border-color: rgba(211, 191, 150, 0.28);
 }
 .notice-copy {
   display: flex;
@@ -1942,7 +1895,8 @@ button.metric:hover .metric-arrow {
 
 @media (max-width: 899px) {
   .overview {
-    padding: 12px 12px 0;
+    /* Extra bottom room so the floating suspend pill never hides the last card. */
+    padding: 12px 12px 48px;
   }
 
   .overview-grid {
@@ -1975,6 +1929,19 @@ button.metric:hover .metric-arrow {
 
   .hero-pct {
     font-size: 28px;
+  }
+
+  .hero-ring-label {
+    font-size: 10px;
+  }
+
+  .mini-ring {
+    width: 76px;
+    height: 76px;
+  }
+
+  .mini-ring-value {
+    font-size: 20px;
   }
 
   .secondary-name {

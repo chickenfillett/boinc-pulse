@@ -222,9 +222,9 @@ onUnmounted(() => {
 }
 
 .source-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
   flex-shrink: 0;
 }
 

@@ -318,7 +318,7 @@ function handleOverlayClick() {
 .btn-link {
   background: transparent;
   border: 0;
-  color: var(--color-accent, #0b74de);
+  color: var(--color-accent);
   cursor: pointer;
   padding: 0;
   align-self: flex-start;

@@ -374,7 +374,7 @@ function ariaSort(header: Header<T, unknown>): "ascending" | "descending" | "non
   color: var(--color-text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  background: rgba(15, 27, 52, 0.97);
+  background: rgba(22, 22, 26, 0.97);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);

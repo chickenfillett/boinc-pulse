@@ -1066,7 +1066,7 @@ async function save() {
   width: 36px;
   height: 20px;
   border-radius: 10px;
-  background: #2a2a36;
+  background: rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 0 0 1px var(--color-border);
   cursor: pointer;
   position: relative;
@@ -1364,9 +1364,9 @@ async function save() {
 }
 
 .tab.active {
-  background: rgba(155, 216, 255, 0.2) !important;
-  color: var(--color-accent-text) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 12px rgba(111, 195, 255, 0.25);
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: var(--color-text-primary) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
 .prefs-body {
@@ -1398,8 +1398,12 @@ async function save() {
 }
 
 .toggle-switch.on {
-  background: linear-gradient(150deg, #c9ecff 0%, #6fc3ff 100%) !important;
-  box-shadow: 0 0 14px rgba(111, 195, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+  background: linear-gradient(150deg, #f4f4f5 0%, #a9a9af 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+}
+
+.toggle-switch.on .toggle-knob {
+  background: #1b1b1f;
 }
 
 .pref-row input[type="number"],

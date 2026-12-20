@@ -441,8 +441,10 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
   align-items: center;
   gap: 5px;
   padding: 4px 8px;
-  background: transparent;
-  border: 1px solid var(--color-border);
+  background: rgba(26, 26, 30, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(14px) saturate(var(--glass-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   font-family: inherit;

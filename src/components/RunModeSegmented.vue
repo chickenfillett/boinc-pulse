@@ -92,12 +92,10 @@ function onClick(current: number | null, target: number) {
 }
 
 .segment.active {
-  background: rgba(155, 216, 255, 0.22);
-  color: var(--color-accent);
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--color-text-primary);
   cursor: default;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 0 12px rgba(111, 195, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .segment:focus-visible {

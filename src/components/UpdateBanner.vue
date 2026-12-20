@@ -116,8 +116,8 @@ function setUpdateOnExit() {
   right: 20px;
   width: 320px;
   background: var(--glass-bg-strong);
-  -webkit-backdrop-filter: blur(32px) saturate(175%);
-  backdrop-filter: blur(32px) saturate(175%);
+  -webkit-backdrop-filter: blur(32px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(32px) saturate(var(--glass-saturate));
   border: 1px solid var(--glass-border-strong);
   border-radius: 22px;
   box-shadow: var(--glass-highlight), var(--glass-shadow-float);

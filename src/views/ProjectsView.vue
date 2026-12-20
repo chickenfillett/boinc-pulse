@@ -1070,21 +1070,14 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 @media (max-width: 900px) {
-  .source-label {
+  .projects-view :deep(.data-table .col-source) {
     display: none;
-  }
-
-  .source-badge {
-    width: 10px;
-    height: 10px;
-    padding: 0;
-    border-radius: 50%;
   }
 }
 
 :root[data-theme="dark"] .source-manager,
 [data-theme="dark"] .source-manager {
-  color: #93c5fd;
+  color: var(--color-text-secondary);
 }
 
 .col-number {
@@ -1294,8 +1287,8 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
   padding: 6px;
   border-radius: 999px;
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(22px) saturate(var(--glass-saturate));
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow-float);
 }
@@ -1305,15 +1298,15 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: linear-gradient(150deg, #c9ecff 0%, #6fc3ff 100%);
-  color: #06111f;
+  background: linear-gradient(150deg, #ffffff 0%, #c7c7cb 100%);
+  color: #101013;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 6px 18px -6px rgba(80, 170, 255, 0.75);
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 6px 18px -8px rgba(0, 0, 0, 0.6);
   transition:
     background 0.2s ease,
     box-shadow 0.2s ease,
@@ -1331,12 +1324,12 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 .fab:hover {
-  background: linear-gradient(150deg, #e2f4ff 0%, #8fd2ff 100%);
+  background: linear-gradient(150deg, #ffffff 0%, #dedee1 100%);
   transform: translateY(-1px);
 }
 
 .fab-small:hover {
-  background: rgba(155, 216, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--color-accent);
   border-color: rgba(255, 255, 255, 0.22);
 }
@@ -1354,8 +1347,7 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 :deep(.share-fill) {
   border-radius: 999px;
-  background: linear-gradient(90deg, #6fc3ff, #c9ecff);
-  box-shadow: 0 0 8px rgba(111, 195, 255, 0.4);
+  background: linear-gradient(90deg, #8e8e94, #f2f2f3);
 }
 
 .projects-view :deep(.data-table th),
@@ -1365,14 +1357,8 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 }
 
 @media (max-width: 1320px) {
-  .source-label {
+  .projects-view :deep(.data-table .col-source) {
     display: none;
-  }
-  .source-badge {
-    width: 10px;
-    height: 10px;
-    padding: 0;
-    border-radius: 50%;
   }
 }
 

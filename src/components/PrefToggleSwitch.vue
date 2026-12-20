@@ -97,8 +97,8 @@ function toggle() {
 }
 
 .toggle-switch.on {
-  background: linear-gradient(150deg, #c9ecff 0%, #6fc3ff 100%);
-  box-shadow: 0 0 14px rgba(111, 195, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: linear-gradient(150deg, #f4f4f5 0%, #a9a9af 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .toggle-knob {
@@ -114,5 +114,6 @@ function toggle() {
 
 .toggle-switch.on .toggle-knob {
   left: 18px;
+  background: #1b1b1f;
 }
 </style>

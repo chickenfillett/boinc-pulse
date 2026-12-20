@@ -1,97 +1,102 @@
 /*
  * BOINC Pulse — design tokens & material system.
  *
- * One dark, cool-toned frosted-glass theme. The backdrop is pure CSS
- * (`.ambient-bg` in App.vue — layered radial gradient light blobs, no bitmap
- * images); every surface floats above it as translucent glass:
- *   translucent fill gradient + backdrop blur/saturate + 1px light border
+ * Monochrome smoked-glass theme. The backdrop is pure CSS (`.ambient-bg` in
+ * App.vue — a white→black diagonal gradient with soft grayscale haze, no
+ * bitmap images); every surface floats above it as dark translucent glass:
+ *   smoked fill gradient + backdrop blur + 1px light border
  *   + inset top highlight + soft deep shadow.
  *
  * Rules of the house:
  *   - Components must not hardcode hex/rgba colours; use the tokens below.
  *   - Need a new card? Just add class `glass` (or `glass glass-sm`).
- *   - Only ONE accent hue (icy blue). Status colours are low-saturation and
- *     mostly used for dots / thin indicators, never as large fills.
+ *   - Palette is strictly black / white / grey. Status hues are heavily
+ *     desaturated and only used for text or thin lines — no glowing dots.
  */
 :root {
   color-scheme: dark;
 
   /* ── Canvas & surfaces ─────────────────────────────────────────── */
-  --color-bg: #070b14; /* deepest layer, matches .ambient-bg base */
+  --color-bg: #09090b; /* deepest layer, matches .ambient-bg base */
+  /* Legacy secondary/tertiary surfaces: smoked glass rather than white wash,
+     so controls sitting directly on the bright part of the backdrop keep
+     crisp white text. */
   --color-bg-secondary: linear-gradient(
     165deg,
-    rgba(255, 255, 255, 0.105) 0%,
-    rgba(255, 255, 255, 0.045) 48%,
-    rgba(255, 255, 255, 0.03) 100%
+    rgba(44, 44, 48, 0.78) 0%,
+    rgba(26, 26, 30, 0.78) 48%,
+    rgba(18, 18, 21, 0.82) 100%
   );
-  --color-bg-tertiary: rgba(255, 255, 255, 0.085);
+  --color-bg-tertiary: rgba(28, 28, 32, 0.76);
   --color-bg-elevated: linear-gradient(
     165deg,
-    rgba(40, 56, 84, 0.72) 0%,
-    rgba(18, 27, 44, 0.78) 100%
+    rgba(44, 44, 48, 0.8) 0%,
+    rgba(18, 18, 21, 0.86) 100%
   );
-  --color-border: rgba(255, 255, 255, 0.125);
-  --color-border-light: rgba(255, 255, 255, 0.07);
+  --color-border: rgba(255, 255, 255, 0.14);
+  --color-border-light: rgba(255, 255, 255, 0.08);
 
   /* ── Glass material ────────────────────────────────────────────── */
+  /* Smoked black glass: dark enough to keep white text crisp even when the
+     pane floats over the bright top-left corner of the backdrop. */
   --glass-bg: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.115) 0%,
-    rgba(255, 255, 255, 0.05) 46%,
-    rgba(255, 255, 255, 0.032) 100%
+    160deg,
+    rgba(46, 46, 50, 0.72) 0%,
+    rgba(27, 27, 31, 0.68) 48%,
+    rgba(15, 15, 18, 0.74) 100%
   );
   --glass-bg-strong: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.17) 0%,
-    rgba(255, 255, 255, 0.075) 50%,
-    rgba(255, 255, 255, 0.05) 100%
+    160deg,
+    rgba(46, 46, 50, 0.87) 0%,
+    rgba(22, 22, 25, 0.89) 52%,
+    rgba(12, 12, 14, 0.93) 100%
   );
   --glass-bg-soft: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.075) 0%,
-    rgba(255, 255, 255, 0.028) 100%
+    160deg,
+    rgba(40, 40, 44, 0.6) 0%,
+    rgba(18, 18, 21, 0.64) 100%
   );
   --glass-blur: 26px;
   --glass-blur-sm: 16px;
-  --glass-saturate: 165%;
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-border-strong: rgba(255, 255, 255, 0.22);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
-  --glass-shadow: 0 22px 48px -22px rgba(2, 6, 16, 0.72), 0 3px 12px rgba(2, 6, 16, 0.28);
-  --glass-shadow-float: 0 30px 70px -24px rgba(2, 6, 16, 0.8), 0 6px 20px rgba(2, 6, 16, 0.35);
+  --glass-saturate: 105%;
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.25);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 22px 48px -22px rgba(0, 0, 0, 0.74), 0 3px 12px rgba(0, 0, 0, 0.3);
+  --glass-shadow-float: 0 30px 70px -24px rgba(0, 0, 0, 0.82), 0 6px 20px rgba(0, 0, 0, 0.38);
   --glass-radius: 24px;
   --glass-radius-sm: 16px;
 
   /* ── Text ──────────────────────────────────────────────────────── */
-  --color-text-primary: rgba(255, 255, 255, 0.95);
-  --color-text-secondary: rgba(226, 236, 248, 0.72);
-  --color-text-tertiary: rgba(200, 214, 232, 0.5);
+  --color-text-primary: rgba(255, 255, 255, 0.97);
+  --color-text-secondary: rgba(255, 255, 255, 0.84);
+  --color-text-tertiary: rgba(255, 255, 255, 0.66);
 
-  /* ── Accent: one icy blue, plus low-saturation status hues ─────── */
-  --color-accent: #9bd8ff;
-  --color-accent-strong: #6fc3ff;
-  --color-accent-hover: #bde8ff;
-  --color-accent-light: rgba(155, 216, 255, 0.15);
-  --color-accent-text: #b9e3ff;
-  --color-danger: #ff8fa3;
-  --color-danger-hover: #ffb1c0;
-  --color-danger-light: rgba(255, 143, 163, 0.14);
-  --color-danger-text: #ffb3c1;
-  --color-success: #7ce0b8;
-  --color-success-light: rgba(124, 224, 184, 0.14);
-  --color-success-text: #9debcd;
-  --color-warning: #f0c674;
-  --color-warning-light: rgba(240, 198, 116, 0.14);
-  --color-warning-text: #f3d194;
+  /* ── Accent: monochrome silver, plus desaturated status inks ───── */
+  --color-accent: #f1f1f3;
+  --color-accent-strong: #ffffff;
+  --color-accent-hover: #ffffff;
+  --color-accent-light: rgba(255, 255, 255, 0.14);
+  --color-accent-text: #ffffff;
+  --color-danger: #d9a6ab;
+  --color-danger-hover: #e8bcc0;
+  --color-danger-light: rgba(217, 166, 171, 0.14);
+  --color-danger-text: #eec4c8;
+  --color-success: #a9c4b4;
+  --color-success-light: rgba(169, 196, 180, 0.14);
+  --color-success-text: #c9ddd1;
+  --color-warning: #d3bf96;
+  --color-warning-light: rgba(211, 191, 150, 0.14);
+  --color-warning-text: #e7d7b6;
 
   /* Toast (floating glass pills) */
-  --color-toast-success-bg: rgba(26, 74, 60, 0.82);
-  --color-toast-success-text: #d8f8ea;
-  --color-toast-error-bg: rgba(96, 30, 44, 0.85);
-  --color-toast-error-text: #ffe3e8;
+  --color-toast-success-bg: rgba(28, 38, 33, 0.9);
+  --color-toast-success-text: #d6e4db;
+  --color-toast-error-bg: rgba(46, 24, 27, 0.92);
+  --color-toast-error-text: #f0d2d5;
 
-  --color-focus-ring: #9bd8ff;
+  --color-focus-ring: #ffffff;
 
   /* ── Radius ────────────────────────────────────────────────────── */
   --radius-sm: 10px;
@@ -101,9 +106,9 @@
   --radius-full: 9999px;
 
   /* ── Elevation ─────────────────────────────────────────────────── */
-  --shadow-sm: 0 1px 3px rgba(2, 6, 16, 0.35);
-  --shadow-md: 0 8px 24px -10px rgba(2, 6, 16, 0.55);
-  --shadow-lg: 0 24px 56px -20px rgba(2, 6, 16, 0.72), 0 4px 14px rgba(2, 6, 16, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px -10px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 56px -20px rgba(0, 0, 0, 0.72), 0 4px 14px rgba(0, 0, 0, 0.3);
 
   /* ── Typography ────────────────────────────────────────────────── */
   --font-sans:
@@ -180,8 +185,8 @@
 /* Dialogs, sheets, popovers — denser fill so text stays readable over any content */
 .glass-panel {
   background: var(--glass-bg-strong);
-  -webkit-backdrop-filter: blur(34px) saturate(175%);
-  backdrop-filter: blur(34px) saturate(175%);
+  -webkit-backdrop-filter: blur(34px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(34px) saturate(var(--glass-saturate));
   border: 1px solid var(--glass-border-strong);
   border-radius: var(--glass-radius);
   box-shadow: var(--glass-highlight), var(--glass-shadow-float);
@@ -189,8 +194,8 @@
 
 .glass-soft {
   background: var(--glass-bg-soft);
-  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(150%);
-  backdrop-filter: blur(var(--glass-blur-sm)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-sm)) saturate(var(--glass-saturate));
   border: 1px solid var(--glass-border-light);
   border-radius: var(--glass-radius-sm);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -203,8 +208,8 @@
   padding: 4px 10px;
   border-radius: var(--radius-full);
   background: rgba(255, 255, 255, 0.09);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(12px) saturate(var(--glass-saturate));
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   font: var(--font-label);
@@ -279,9 +284,8 @@ input[type="checkbox"]:focus-visible {
 }
 
 input[type="checkbox"]:checked {
-  background: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
-  box-shadow: 0 0 12px rgba(111, 195, 255, 0.45);
+  background: #f4f4f5;
+  border-color: #f4f4f5;
 }
 
 input[type="checkbox"]:checked::after {
@@ -291,7 +295,7 @@ input[type="checkbox"]:checked::after {
   top: 45%;
   width: 5px;
   height: 9px;
-  border: solid #06111f;
+  border: solid #101013;
   border-width: 0 1.6px 1.6px 0;
   transform: translate(-50%, -50%) rotate(45deg);
 }
@@ -343,13 +347,13 @@ input[type="checkbox"]:checked::after {
     .pref-source-popover
   ) {
   background: var(--glass-bg-strong) !important;
-  -webkit-backdrop-filter: blur(34px) saturate(175%) !important;
-  backdrop-filter: blur(34px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(var(--glass-saturate)) !important;
+  backdrop-filter: blur(34px) saturate(var(--glass-saturate)) !important;
   border-color: var(--glass-border-strong) !important;
   box-shadow: var(--glass-highlight), var(--glass-shadow-float) !important;
 }
 
-/* Slightly bluer glass for modal dialogs so they read as lifted, not grey */
+/* Denser smoked glass for modal dialogs so they read as lifted */
 :is(
     .about-dialog,
     .prefs-dialog,
@@ -366,9 +370,9 @@ input[type="checkbox"]:checked::after {
   ) {
   background: linear-gradient(
     165deg,
-    rgba(44, 66, 108, 0.78) 0%,
-    rgba(22, 38, 70, 0.82) 55%,
-    rgba(12, 22, 44, 0.88) 100%
+    rgba(48, 48, 52, 0.9) 0%,
+    rgba(24, 24, 27, 0.92) 55%,
+    rgba(12, 12, 14, 0.95) 100%
   ) !important;
 }
 
@@ -388,23 +392,23 @@ input[type="checkbox"]:checked::after {
   .pref-row input[type="number"],
   .proxy-dialog .pref-row input[type="number"],
   .logflags-dialog .pref-row input[type="number"] {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(22, 22, 26, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 /* Active pills inside legacy segmented controls */
 .segmented-control .segment.active,
 .mode-toggle .toggle-btn.active,
 .proxy-dialog .segment.active {
-  background: rgba(155, 216, 255, 0.2) !important;
+  background: rgba(255, 255, 255, 0.18) !important;
   color: var(--color-accent-text) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-/* Legacy segmented controls become glass pills */
+/* Legacy segmented controls become smoked glass pills */
 :is(.segmented-control, .mode-toggle) {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(24, 24, 28, 0.76) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px !important;
   padding: 2px;
 }
@@ -440,7 +444,7 @@ td .credit,
   .glass,
   .glass-panel,
   .glass-soft {
-    background: rgba(16, 22, 34, 0.94);
+    background: rgba(20, 20, 23, 0.95);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

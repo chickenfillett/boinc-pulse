@@ -426,7 +426,7 @@ function formatTimestamp(ts: number): string {
 
 .field-input:focus {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
 }
 
 .field-input:disabled {

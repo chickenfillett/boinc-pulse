@@ -265,7 +265,6 @@ onUnmounted(() => {
   max-width: 220px;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 18px rgba(111, 195, 255, 0.16));
 }
 
 .center-label {
@@ -296,11 +295,11 @@ onUnmounted(() => {
 }
 
 .legend-swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
   flex-shrink: 0;
-  box-shadow: 0 0 8px currentColor;
+  background: currentColor;
 }
 
 .legend-label {

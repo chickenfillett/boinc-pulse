@@ -393,8 +393,8 @@ onMounted(async () => {
   padding: var(--space-xs) var(--space-md);
   font-size: var(--font-size-sm);
   font-weight: 500;
-  color: var(--color-primary, #4a90d9);
-  border: 1px solid var(--color-primary, #4a90d9);
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent);
   border-radius: var(--radius-md, 6px);
   text-decoration: none;
   cursor: pointer;
@@ -404,7 +404,7 @@ onMounted(async () => {
 }
 
 .install-btn:hover {
-  background: var(--color-primary, #4a90d9);
+  background: var(--color-accent);
   color: #fff;
 }
 

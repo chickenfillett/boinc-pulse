@@ -124,18 +124,6 @@ const hasStatusBar = computed(() => {
   );
 });
 
-const statusDotClass = computed(() => {
-  const state = connection.state;
-  if (state === CONNECTION_STATE.CONNECTED) return "status-dot-connected";
-  if (state === CONNECTION_STATE.RECONNECTING) return "status-dot-reconnecting";
-  if (
-    state === CONNECTION_STATE.AUTH_ERROR ||
-    (typeof state === "object" && "Error" in state)
-  )
-    return "status-dot-error";
-  return "status-dot-disconnected";
-});
-
 const statusText = computed(() => {
   const state = connection.state;
   if (state === CONNECTION_STATE.CONNECTED) return t("statusBar.connected");
@@ -792,7 +780,6 @@ watch(
             :aria-label="statusText"
             @click="showSelectComputer = true"
           >
-            <span class="status-dot" :class="statusDotClass" />
             <span class="status-label">{{ statusText }}</span>
           </button>
         </Tooltip>
@@ -842,7 +829,6 @@ watch(
           :title="statusText"
           @click="showSelectComputer = true"
         >
-          <span class="status-dot" :class="statusDotClass" />
           <span class="status-pill-text">{{ statusText }}</span>
           <span v-if="activeTaskCount > 0" class="status-pill-sep">·</span>
           <span v-if="activeTaskCount > 0" class="status-pill-count">
@@ -1018,7 +1004,7 @@ body {
 }
 
 ::selection {
-  background: rgba(155, 216, 255, 0.3);
+  background: rgba(255, 255, 255, 0.28);
   color: #fff;
 }
 
@@ -1032,10 +1018,10 @@ body {
   padding: 7px 15px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.07);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  background: rgba(26, 26, 30, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(14px) saturate(var(--glass-saturate));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: 500;
@@ -1051,8 +1037,8 @@ body {
 }
 
 .btn:hover {
-  background: rgba(255, 255, 255, 0.13);
-  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(48, 48, 53, 0.82);
+  border-color: rgba(255, 255, 255, 0.3);
   transform: translateY(-1px);
 }
 
@@ -1061,18 +1047,18 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #c8eaff 0%, #8fd2ff 100%);
-  color: #06111f;
-  border-color: rgba(255, 255, 255, 0.45);
+  background: linear-gradient(180deg, #ffffff 0%, #c9c9cd 100%);
+  color: #101013;
+  border-color: rgba(255, 255, 255, 0.6);
   font-weight: 600;
   box-shadow:
-    0 8px 24px -8px rgba(111, 195, 255, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    0 8px 24px -10px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, #dcf2ff 0%, #a5dcff 100%);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: linear-gradient(180deg, #ffffff 0%, #dedee1 100%);
+  border-color: rgba(255, 255, 255, 0.75);
 }
 
 .btn:disabled {
@@ -1082,14 +1068,14 @@ body {
 }
 
 .btn-danger {
-  color: var(--color-danger);
-  border-color: rgba(255, 143, 163, 0.42);
+  color: var(--color-danger-text);
+  border-color: rgba(217, 166, 171, 0.42);
   background: var(--color-danger-light);
 }
 
 .btn-danger:hover {
-  background: rgba(255, 143, 163, 0.22);
-  border-color: rgba(255, 143, 163, 0.6);
+  background: rgba(217, 166, 171, 0.22);
+  border-color: rgba(217, 166, 171, 0.6);
 }
 
 /* Global input dark mode support */
@@ -1115,9 +1101,9 @@ select {
 /* ── Dialogs: frosted veil + glass panel ─────────────────────── */
 
 .dialog-overlay {
-  background: rgba(3, 7, 14, 0.42) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
-  backdrop-filter: blur(16px) saturate(140%) !important;
+  background: rgba(0, 0, 0, 0.46) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-saturate)) !important;
+  backdrop-filter: blur(16px) saturate(var(--glass-saturate)) !important;
   animation: overlay-in 0.22s ease;
 }
 
@@ -1150,38 +1136,38 @@ select {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  /* Monochrome backdrop: white at the top-left melting into black at the
+     bottom-right, overlaid with a soft silver haze. Pure CSS, no bitmaps. */
   background:
-    radial-gradient(1100px 780px at 6% -14%, rgba(98, 152, 255, 0.5), transparent 64%),
-    radial-gradient(920px 720px at 104% 4%, rgba(84, 196, 214, 0.3), transparent 62%),
-    radial-gradient(900px 760px at 66% 120%, rgba(104, 118, 255, 0.32), transparent 66%),
-    linear-gradient(155deg, #0d1830 0%, #080e1c 46%, #05080f 100%);
+    radial-gradient(820px 620px at 4% -6%, rgba(255, 255, 255, 0.92), transparent 64%),
+    radial-gradient(820px 660px at 102% 104%, rgba(0, 0, 0, 0.92), transparent 62%),
+    linear-gradient(
+      135deg,
+      #f3f3f3 0%,
+      #d8d8d9 16%,
+      #a3a3a6 36%,
+      #636367 56%,
+      #2f2f33 76%,
+      #111113 91%,
+      #040405 100%
+    );
 }
 
 .ambient-bg::before {
   content: "";
   position: absolute;
-  inset: -22%;
+  inset: -12%;
   background:
-    radial-gradient(closest-side at 32% 42%, rgba(155, 216, 255, 0.26), transparent 72%),
-    radial-gradient(closest-side at 72% 58%, rgba(126, 140, 255, 0.24), transparent 72%);
-  filter: blur(36px);
-  animation: ambient-drift 28s ease-in-out infinite alternate;
+    radial-gradient(closest-side at 30% 34%, rgba(255, 255, 255, 0.3), transparent 72%),
+    radial-gradient(closest-side at 74% 62%, rgba(0, 0, 0, 0.34), transparent 72%);
+  filter: blur(42px);
 }
 
 .ambient-bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(2, 5, 12, 0.42) 100%);
-}
-
-@keyframes ambient-drift {
-  from {
-    transform: translate3d(-2%, -1%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3%, 2%, 0) scale(1.08);
-  }
+  background: radial-gradient(ellipse at 46% 40%, transparent 50%, rgba(0, 0, 0, 0.42) 100%);
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -1235,9 +1221,9 @@ select {
   border-radius: 28px;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.045) 55%,
-    rgba(255, 255, 255, 0.03) 100%
+    rgba(44, 44, 48, 0.8) 0%,
+    rgba(25, 25, 29, 0.78) 55%,
+    rgba(12, 12, 15, 0.84) 100%
   );
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -1255,14 +1241,14 @@ select {
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px -8px rgba(111, 195, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px -10px rgba(0, 0, 0, 0.65);
   margin-bottom: 8px;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .brand:hover {
   transform: translateY(-1px) scale(1.03);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px -8px rgba(111, 195, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px -10px rgba(0, 0, 0, 0.7);
 }
 
 .brand img {
@@ -1393,31 +1379,17 @@ select {
 }
 
 .nav-item.active {
-  color: var(--color-accent);
-  background: rgba(155, 216, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 18px -10px rgba(111, 195, 255, 0.6);
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .nav-item.active .nav-icon-wrap {
-  background: rgba(155, 216, 255, 0.18);
-  box-shadow: 0 0 14px rgba(155, 216, 255, 0.35);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .nav-item.active .nav-icon {
   opacity: 1;
-}
-
-.nav-item.active::before {
-  content: "";
-  position: absolute;
-  left: -11px;
-  top: 50%;
-  width: 3px;
-  height: 18px;
-  border-radius: 3px;
-  transform: translateY(-50%);
-  background: var(--color-accent);
-  box-shadow: 0 0 10px rgba(155, 216, 255, 0.8);
 }
 
 .nav-group-label.clickable + .nav-item,
@@ -1454,45 +1426,8 @@ select {
 }
 
 .sidebar-status:hover {
-  background: rgba(155, 216, 255, 0.12);
-  border-color: rgba(155, 216, 255, 0.3);
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.status-dot-connected {
-  background: var(--color-success);
-  box-shadow: 0 0 10px rgba(124, 224, 184, 0.85);
-}
-
-.status-dot-reconnecting {
-  background: var(--color-warning);
-  box-shadow: 0 0 10px rgba(240, 198, 116, 0.8);
-  animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
-.status-dot-error {
-  background: var(--color-danger);
-  box-shadow: 0 0 10px rgba(255, 143, 163, 0.8);
-}
-
-.status-dot-disconnected {
-  background: var(--color-text-tertiary);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .status-label {
@@ -1655,9 +1590,9 @@ select {
 }
 
 .topbar :deep(.segment.active) {
-  background: rgba(155, 216, 255, 0.22);
-  color: var(--color-accent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 12px rgba(111, 195, 255, 0.35);
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--color-text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .topbar :deep(.expand-toggle) {
@@ -1683,8 +1618,8 @@ select {
   padding: 12px 14px;
   border-radius: 18px;
   background: var(--glass-bg-strong);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(30px) saturate(var(--glass-saturate));
   border: 1px solid var(--glass-border-strong);
   box-shadow: var(--glass-highlight), var(--glass-shadow-float);
   z-index: 40;
@@ -1861,10 +1796,6 @@ select {
     text-overflow: ellipsis;
   }
 
-  .nav-item.active::before {
-    left: -12px;
-  }
-
   .sidebar-footer {
     align-items: stretch;
   }
@@ -1944,11 +1875,11 @@ select {
     border-radius: 26px;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.13) 0%,
-      rgba(255, 255, 255, 0.055) 100%
+      rgba(44, 44, 48, 0.88) 0%,
+      rgba(18, 18, 21, 0.9) 100%
     );
-    -webkit-backdrop-filter: blur(28px) saturate(175%);
-    backdrop-filter: blur(28px) saturate(175%);
+    -webkit-backdrop-filter: blur(28px) saturate(var(--glass-saturate));
+    backdrop-filter: blur(28px) saturate(var(--glass-saturate));
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-highlight), var(--glass-shadow-float);
   }
@@ -1977,22 +1908,9 @@ select {
   }
 
   .tab.active {
-    color: var(--color-accent);
-    background: rgba(155, 216, 255, 0.13);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 16px -6px rgba(111, 195, 255, 0.55);
-  }
-
-  .tab.active::after {
-    content: "";
-    position: absolute;
-    bottom: 4px;
-    left: 50%;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    transform: translateX(-50%);
-    background: var(--color-accent);
-    box-shadow: 0 0 8px rgba(155, 216, 255, 0.9);
+    color: var(--color-text-primary);
+    background: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
 
   .tab:active {
@@ -2003,7 +1921,7 @@ select {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(3, 7, 14, 0.35);
+    background: rgba(0, 0, 0, 0.42);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     z-index: 33;
@@ -2052,7 +1970,7 @@ select {
 
   .sheet-item:active,
   .sheet-item:hover {
-    background: rgba(155, 216, 255, 0.12);
+    background: rgba(255, 255, 255, 0.12);
   }
 }
 
