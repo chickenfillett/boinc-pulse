@@ -10,6 +10,7 @@ import {
   noticeLevelTone,
 } from "../utils/noticeLevel";
 import { sanitizeHtml } from "../utils/sanitize";
+import { canonicalProjectName } from "../utils/projectInfo";
 
 const store = useNoticesStore();
 
@@ -145,7 +146,7 @@ onUnmounted(() => {
               {{ $t(noticeLevelKey(notice.level)) }}
             </span>
             <StatusBadge v-if="notice.project_name" variant="info">
-              {{ notice.project_name }}
+              {{ canonicalProjectName("", notice.project_name) }}
             </StatusBadge>
             <StatusBadge v-else-if="!notice.title" variant="info">
               BOINC

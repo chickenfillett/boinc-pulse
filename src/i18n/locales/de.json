@@ -248,7 +248,7 @@
     "floatingPoint": "Gleitkomma",
     "integerOps": "Ganzzahloperationen",
     "gpu": "GPU",
-    "gpuName": "Name",
+    "gpuName": "GPU-Name",
     "gpuVendor": "Hersteller",
     "vram": "VRAM",
     "driverVersion": "Treiberversion",

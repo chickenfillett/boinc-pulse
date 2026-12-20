@@ -248,7 +248,7 @@
     "floatingPoint": "Punto flotante",
     "integerOps": "Operaciones enteras",
     "gpu": "GPU",
-    "gpuName": "Nombre",
+    "gpuName": "Nombre de la GPU",
     "gpuVendor": "Fabricante",
     "vram": "VRAM",
     "driverVersion": "Versión del controlador",

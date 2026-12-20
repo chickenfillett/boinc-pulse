@@ -248,7 +248,7 @@
     "floatingPoint": "浮動小数点演算",
     "integerOps": "整数演算",
     "gpu": "GPU",
-    "gpuName": "名前",
+    "gpuName": "GPU 名",
     "gpuVendor": "ベンダー",
     "vram": "VRAM",
     "driverVersion": "ドライバーバージョン",

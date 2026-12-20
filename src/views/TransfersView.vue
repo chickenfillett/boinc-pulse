@@ -20,6 +20,7 @@ import {
   getCoreRowModel,
   getSortedRowModel,
 } from "@tanstack/vue-table";
+import { canonicalProjectName } from "../utils/projectInfo";
 
 const { t } = useI18n();
 const store = useTransfersStore();
@@ -95,7 +96,7 @@ const columns: ColumnDef<FileTransfer, unknown>[] = [
   },
   {
     id: "project",
-    accessorFn: (row) => row.project_name,
+    accessorFn: (row) => canonicalProjectName(row.project_url, row.project_name),
     header: () => t("transfers.col.project"),
   },
   {
@@ -122,7 +123,7 @@ const columns: ColumnDef<FileTransfer, unknown>[] = [
           ),
           "aria-valuemin": 0,
           "aria-valuemax": 100,
-          "aria-label": transfer.project_name,
+          "aria-label": canonicalProjectName(transfer.project_url, transfer.project_name),
           "aria-valuetext": transferProgressText(transfer),
         },
         [

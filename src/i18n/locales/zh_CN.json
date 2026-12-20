@@ -65,7 +65,9 @@
     "noTrendData": "暂无趋势数据",
     "diskUsage": "磁盘空间",
     "okLabel": "成功",
-    "errLabel": "失败"
+    "errLabel": "失败",
+    "parallelTasks": "{n} 个任务并行",
+    "totalProgress": "总进度"
   },
   "sidebar": {
     "computing": "正在计算",
@@ -111,7 +113,7 @@
       "elapsed": "已用时间",
       "remaining": "剩余时间",
       "deadline": "上报期限",
-      "status": "统计",
+      "status": "状态",
       "application": "计算程序",
       "resources": "资源",
       "task": "任务"
@@ -154,12 +156,12 @@
     "empty": "没有已添加的项目。",
     "col": {
       "project": "项目",
-      "account": "你的账户",
+      "account": "账户",
       "team": "团队",
       "totalCredit": "总积分",
       "avgCredit": "平均积分",
       "resourceShare": "资源分享",
-      "status": "统计",
+      "status": "状态",
       "source": "来源"
     },
     "source": {
@@ -167,22 +169,22 @@
       "user": "用户"
     },
     "status": {
-      "active": "处理中",
+      "active": "运行中",
       "suspended": "暂停",
       "noNewTasks": "禁止下载新任务",
-      "schedulerRequestInProgress": "正在请求调度",
-      "schedulerRequestInProgressWithReason": "调度器请求进行中：{reason}",
-      "schedulerRequestPending": "调度器请求等待中：{reason}",
+      "schedulerRequestInProgress": "正在调度",
+      "schedulerRequestInProgressWithReason": "正在调度：{reason}",
+      "schedulerRequestPending": "等待调度：{reason}",
       "communicationDeferred": "通信延迟 {duration}"
     },
     "rpcReason": {
-      "userReq": "用户发起的请求",
-      "resultsDue": "上报已经完成的任务",
-      "needWork": "获取新的任务",
+      "userReq": "用户请求",
+      "resultsDue": "上报已完成任务",
+      "needWork": "获取新任务",
       "trickleUp": "发送上传消息",
-      "acctMgrReq": "账户管理器发起的请求",
+      "acctMgrReq": "账户管理器请求",
       "init": "项目初始化",
-      "projectReq": "项目发起的请求",
+      "projectReq": "项目请求",
       "unknown": "未知原因 ({code})"
     },
     "drawer": {
@@ -320,7 +322,7 @@
     "floatingPoint": "浮点运算",
     "integerOps": "整数运算",
     "gpu": "GPU",
-    "gpuName": "任务名称",
+    "gpuName": "显卡名称",
     "gpuVendor": "厂商",
     "vram": "VRAM",
     "driverVersion": "驱动版本",

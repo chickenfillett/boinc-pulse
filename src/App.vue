@@ -5,7 +5,7 @@ import { useI18n } from "vue-i18n";
 import { invoke } from "./lib/typedInvoke";
 import { useRoute, useRouter } from "vue-router";
 import { useConnectionStore } from "./stores/connection";
-import { CONNECTION_STATE } from "./types/boinc";
+import { ACTIVE_TASK_STATE, CONNECTION_STATE } from "./types/boinc";
 import ActivityControls from "./components/ActivityControls.vue";
 import PreferencesDialog from "./components/PreferencesDialog.vue";
 import AboutDialog from "./components/AboutDialog.vue";
@@ -46,7 +46,7 @@ import { NAV_ICONS } from "./components/icons/emptyIcons";
 
 const navIconFor = (name: string) => NAV_ICONS[name] ?? NAV_ICONS.grid;
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const connection = useConnectionStore();
 const route = useRoute();
 const router = useRouter();
@@ -668,18 +668,28 @@ const pageTitle = computed(() => {
   }
 });
 
-const pageSubtitle = computed(() => {
-  if (route.path !== "/") return "";
-  try {
-    return new Intl.DateTimeFormat(locale.value.replace("_", "-"), {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-    }).format(new Date());
-  } catch {
-    return "";
-  }
+const overviewSubtitle = computed(() => {
+  const loaded = tasksStore.tasks.filter((task) => task.active_task);
+  const executing = loaded.filter(
+    (task) =>
+      task.active_task_state === ACTIVE_TASK_STATE.EXECUTING &&
+      !task.suspended_via_gui &&
+      !task.project_suspended_via_gui,
+  );
+  const active = executing.length > 0 ? executing : loaded;
+  if (active.length === 0) return t("overview.state.idle");
+  const progress =
+    active.reduce(
+      (sum, task) =>
+        sum + Math.min(1, Math.max(0, task.fraction_done ?? 0)),
+      0,
+    ) / active.length;
+  return `${t("overview.parallelTasks", { n: active.length })} · ${t("overview.totalProgress")} ${Math.round(progress * 100)}%`;
 });
+
+const pageSubtitle = computed(() =>
+  route.path === "/" ? overviewSubtitle.value : "",
+);
 
 const activeTaskCount = computed(
   () => tasksStore.tasks.filter((task) => task.active_task).length,
@@ -740,7 +750,11 @@ watch(
       </button>
     </div>
   </div>
-  <div v-else class="app" :class="{ 'has-sidebar': hasSidebar }">
+  <div
+    v-else
+    class="app"
+    :class="{ 'has-sidebar': hasSidebar, 'is-overview': route.path === '/' }"
+  >
     <div class="ambient-bg" aria-hidden="true"></div>
     <a href="#main-content" class="skip-link">{{ $t("app.skipToContent") }}</a>
     <button
@@ -1210,15 +1224,15 @@ select {
   /* Monochrome backdrop: white at the top-left melting into black at the
      bottom-right, overlaid with a soft silver haze. Pure CSS, no bitmaps. */
   background:
-    radial-gradient(820px 620px at 4% -6%, rgba(255, 255, 255, 0.92), transparent 64%),
+    radial-gradient(820px 620px at 4% -6%, rgba(255, 255, 255, 0.5), transparent 64%),
     radial-gradient(820px 660px at 102% 104%, rgba(0, 0, 0, 0.92), transparent 62%),
     linear-gradient(
       135deg,
-      #f3f3f3 0%,
-      #d8d8d9 16%,
-      #a3a3a6 36%,
-      #636367 56%,
-      #2f2f33 76%,
+      #c6c6c9 0%,
+      #acacb0 16%,
+      #858589 36%,
+      #565659 56%,
+      #2c2c30 76%,
       #111113 91%,
       #040405 100%
     );
@@ -1229,7 +1243,7 @@ select {
   position: absolute;
   inset: -12%;
   background:
-    radial-gradient(closest-side at 30% 34%, rgba(255, 255, 255, 0.3), transparent 72%),
+    radial-gradient(closest-side at 30% 34%, rgba(255, 255, 255, 0.15), transparent 72%),
     radial-gradient(closest-side at 74% 62%, rgba(0, 0, 0, 0.34), transparent 72%);
   filter: blur(42px);
 }
@@ -1941,7 +1955,12 @@ select {
     display: none !important;
   }
 
-  /* Compact header: just the screen title + date, actions live in the tab bar */
+  /* Overview: merge the standalone title strip into the content itself. */
+  .app.is-overview .topbar {
+    display: none;
+  }
+
+  /* Compact header for the remaining pages, actions live in the tab bar */
   .topbar {
     display: flex;
     flex-shrink: 0;

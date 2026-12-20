@@ -5,6 +5,7 @@ import { useProjectsStore } from "../stores/projects";
 import PageHeader from "../components/PageHeader.vue";
 import EmptyState from "../components/EmptyState.vue";
 import { CHART_PALETTE } from "../constants/chartColors";
+import { canonicalProjectName } from "../utils/projectInfo";
 
 const store = useDiskUsageStore();
 const projectsStore = useProjectsStore();
@@ -38,7 +39,7 @@ const projectNameByUrl = computed(() => {
 });
 
 function projectName(url: string): string {
-  return projectNameByUrl.value.get(url) || url;
+  return canonicalProjectName(url, projectNameByUrl.value.get(url) ?? url);
 }
 
 /**

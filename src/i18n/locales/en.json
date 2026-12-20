@@ -65,7 +65,9 @@
     "noTrendData": "No trend data yet",
     "diskUsage": "Disk space",
     "okLabel": "OK",
-    "errLabel": "Failed"
+    "errLabel": "Failed",
+    "parallelTasks": "{n} tasks running",
+    "totalProgress": "Total progress"
   },
   "sidebar": {
     "computing": "Computing",
@@ -320,7 +322,7 @@
     "floatingPoint": "Floating Point",
     "integerOps": "Integer Ops",
     "gpu": "GPU",
-    "gpuName": "Name",
+    "gpuName": "GPU name",
     "gpuVendor": "Vendor",
     "vram": "VRAM",
     "driverVersion": "Driver Version",

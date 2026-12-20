@@ -10,6 +10,7 @@ import AppSelect from "../components/AppSelect.vue";
 import { onKeyStroke } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import { SERIES_COLORS, CHART_PALETTE } from "../constants/chartColors";
+import { canonicalProjectName } from "../utils/projectInfo";
 
 const { t } = useI18n();
 const store = useStatisticsStore();
@@ -74,7 +75,7 @@ function projectLabel(masterUrl: string): string {
   const project = projectsStore.projects.find(
     (proj) => proj.master_url === masterUrl,
   );
-  return project?.project_name || masterUrl;
+  return canonicalProjectName(masterUrl, project?.project_name || masterUrl);
 }
 
 const projectOptions = computed(() =>

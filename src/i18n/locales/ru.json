@@ -248,7 +248,7 @@
     "floatingPoint": "Операции с плавающей точкой",
     "integerOps": "Целочисленные операции",
     "gpu": "GPU",
-    "gpuName": "Задание",
+    "gpuName": "Название GPU",
     "gpuVendor": "Производитель",
     "vram": "VRAM",
     "driverVersion": "Версия драйвера",

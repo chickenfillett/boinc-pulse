@@ -16,7 +16,7 @@ import Tooltip from "../components/Tooltip.vue";
 import { onKeyStroke, useNow } from "@vueuse/core";
 import { useTableState } from "../composables/useTableState";
 import { useToastStore } from "../stores/toast";
-import { lookupProjectCard, projectHomeLink } from "../utils/projectInfo";
+import { canonicalProjectName, lookupProjectCard, projectHomeLink } from "../utils/projectInfo";
 import type { ColumnDef } from "@tanstack/vue-table";
 import {
   useVueTable,
@@ -187,7 +187,7 @@ function projectStatus(project: Project): string {
 const columns: ColumnDef<Project, unknown>[] = [
   {
     id: "project",
-    accessorFn: (row) => row.project_name,
+    accessorFn: (row) => canonicalProjectName(row.master_url, row.project_name),
     header: () => t("projects.col.project"),
     meta: { class: "col-name" } satisfies ColumnMeta,
   },
@@ -683,8 +683,12 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
           <div class="drawer-header">
             <h3>
               {{
-                singleSelected?.project_name ??
-                $t("projects.nProjects", selectedUrls.size)
+                singleSelected
+                  ? canonicalProjectName(
+                      singleSelected.master_url,
+                      singleSelected.project_name,
+                    )
+                  : $t("projects.nProjects", selectedUrls.size)
               }}
             </h3>
           </div>
@@ -693,7 +697,6 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
                catalog, so it works with the network down. -->
           <div v-if="selectedCard" class="project-card">
             <div class="project-card-head">
-              <span class="project-card-name">{{ selectedCard.name }}</span>
               <button
                 type="button"
                 class="project-card-link"
@@ -1180,17 +1183,12 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 .project-card-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   margin-bottom: 4px;
 }
 
-.project-card-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-accent-text);
-}
 
 .project-card-link {
   flex-shrink: 0;

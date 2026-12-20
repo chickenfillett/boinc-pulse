@@ -4,6 +4,7 @@ import { X } from "lucide-vue-next";
 import type { OldResult, DailyXfer } from "../types/boinc";
 import { getOldResults, getDailyXferHistory } from "../composables/useRpc";
 import { formatBytes, formatDateTimeShort } from "../utils/format";
+import { canonicalProjectName } from "../utils/projectInfo";
 
 const props = defineProps<{
   open: boolean;
@@ -39,9 +40,9 @@ watch(
 
 function projectName(url: string): string {
   try {
-    return new URL(url).hostname;
+    return canonicalProjectName(url, new URL(url).hostname);
   } catch {
-    return url;
+    return canonicalProjectName(url, url);
   }
 }
 </script>

@@ -2,9 +2,9 @@
 /**
  * Overview — one glance, no noise.
  *
- * Only four things are shown on purpose: the current task and its single
- * progress bar, four headline numbers, credit share, and the 30-day trend.
- * Everything diagnostic lives in its own page.
+ * Only four things are shown on purpose: the active tasks with one combined
+ * progress bar (plus one compact row per task), four headline numbers,
+ * credit share, and the 30-day trend. Everything diagnostic lives elsewhere.
  */
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -17,7 +17,7 @@ import { useStatisticsStore } from "../stores/statistics";
 import type { TaskResult } from "../types/boinc";
 import { ACTIVE_TASK_STATE, CONNECTION_STATE, RUN_MODE } from "../types/boinc";
 import { formatCreditParts, formatPercent } from "../utils/format";
-import { lookupProjectCard } from "../utils/projectInfo";
+import { canonicalProjectName } from "../utils/projectInfo";
 import { colorForIndex } from "../constants/chartColors";
 
 const { t } = useI18n();
@@ -28,7 +28,7 @@ const clientStore = useClientStore();
 const connection = useConnectionStore();
 const statisticsStore = useStatisticsStore();
 
-/* ── Current task ─────────────────────────────────────────────── */
+/* ── Active tasks ─────────────────────────────────────────────── */
 
 const isPaused = computed(() => clientStore.status.task_mode === RUN_MODE.NEVER);
 const connected = computed(() => connection.state === CONNECTION_STATE.CONNECTED);
@@ -47,17 +47,6 @@ const loadedTasks = computed(() =>
 );
 const executingTasks = computed(() => loadedTasks.value.filter(isExecuting));
 
-/** The most relevant task: first executing one, otherwise the first loaded. */
-const primaryTask = computed(
-  () => executingTasks.value[0] ?? loadedTasks.value[0] ?? null,
-);
-
-const primaryProgress = computed(() => {
-  const task = primaryTask.value;
-  if (!task) return 0;
-  return Math.min(1, Math.max(0, task.fraction_done ?? 0));
-});
-
 async function togglePause() {
   await clientStore.setRunMode(isPaused.value ? RUN_MODE.AUTO : RUN_MODE.NEVER);
 }
@@ -70,13 +59,38 @@ const projectNameByUrl = computed(() => {
   return map;
 });
 
+/** Canonical, untranslated project name (WCG stays WCG). */
 function nameFor(task: TaskResult): string {
-  return (
-    lookupProjectCard(task.project_url)?.name ??
-    projectNameByUrl.value.get(task.project_url) ??
-    t("overview.unknownProject")
-  );
+  const fallback =
+    projectNameByUrl.value.get(task.project_url) ?? t("overview.unknownProject");
+  return canonicalProjectName(task.project_url, fallback);
 }
+
+function progressOf(task: TaskResult): number {
+  return Math.min(1, Math.max(0, task.fraction_done ?? 0));
+}
+
+/** All executing tasks; if everything is suspended, all loaded tasks. */
+const activeTasks = computed(() =>
+  executingTasks.value.length > 0 ? executingTasks.value : loadedTasks.value,
+);
+
+const taskRows = computed(() =>
+  activeTasks.value.map((task) => ({
+    key: `${task.project_url}:${task.name}`,
+    project: nameFor(task),
+    name: task.wu_name || task.name,
+    progress: progressOf(task),
+  })),
+);
+
+const overallProgress = computed(() => {
+  const rows = taskRows.value;
+  if (rows.length === 0) return 0;
+  return rows.reduce((sum, row) => sum + row.progress, 0) / rows.length;
+});
+
+const overallPercent = computed(() => Math.round(overallProgress.value * 100));
 
 /* ── Headline numbers ─────────────────────────────────────────── */
 
@@ -124,7 +138,7 @@ const projectShares = computed(() => {
   return projectsStore.projects
     .map((p) => ({
       url: p.master_url,
-      name: lookupProjectCard(p.master_url)?.name ?? p.project_name,
+      name: canonicalProjectName(p.master_url, p.project_name),
       credit: p.user_total_credit ?? 0,
       share: total > 0 ? (p.user_total_credit ?? 0) / total : 0,
     }))
@@ -196,14 +210,25 @@ const trendLatest = computed(() => {
     </p>
 
     <div class="overview-grid">
-      <!-- One task, one bar. Nothing else. -->
-      <section v-if="primaryTask" class="hero glass">
+      <!-- Current work at a glance: one overall bar + one compact row per task. -->
+      <section v-if="taskRows.length > 0" class="hero glass">
         <div class="hero-head">
           <div class="hero-copy">
-            <span class="hero-project">{{ nameFor(primaryTask) }}</span>
-            <span class="hero-task" :title="primaryTask.wu_name">
-              {{ primaryTask.wu_name }}
-            </span>
+            <template v-if="taskRows.length === 1">
+              <span class="hero-project">{{ taskRows[0].project }}</span>
+              <span class="hero-task" :title="taskRows[0].name">
+                {{ taskRows[0].name }}
+              </span>
+            </template>
+            <template v-else>
+              <span class="hero-summary">
+                {{ t("overview.parallelTasks", { n: taskRows.length }) }}
+              </span>
+              <span class="hero-total">
+                {{ t("overview.totalProgress") }}
+                <strong>{{ overallPercent }}%</strong>
+              </span>
+            </template>
           </div>
           <button
             type="button"
@@ -217,17 +242,40 @@ const trendLatest = computed(() => {
         <div
           class="hero-track"
           role="progressbar"
-          :aria-valuenow="Math.round(primaryProgress * 100)"
+          :aria-valuenow="overallPercent"
           aria-valuemin="0"
           aria-valuemax="100"
-          :aria-valuetext="formatPercent(primaryProgress)"
-          :aria-label="primaryTask.wu_name"
+          :aria-valuetext="formatPercent(overallProgress)"
+          :aria-label="t('overview.totalProgress')"
         >
           <div
             class="hero-fill"
-            :style="{ width: `${primaryProgress * 100}%` }"
+            :style="{ width: `${overallProgress * 100}%` }"
           ></div>
         </div>
+
+        <ul
+          v-if="taskRows.length > 1"
+          class="task-list"
+          :class="{ dense: taskRows.length > 4 }"
+        >
+          <li
+            v-for="row in taskRows"
+            :key="row.key"
+            class="task-row"
+            :title="`${row.project} · ${row.name}`"
+          >
+            <span class="task-project">{{ row.project }}</span>
+            <span class="task-name">{{ row.name }}</span>
+            <div class="task-bar">
+              <div
+                class="task-bar-fill"
+                :style="{ width: `${row.progress * 100}%` }"
+              ></div>
+            </div>
+            <span class="task-pct">{{ Math.round(row.progress * 100) }}%</span>
+          </li>
+        </ul>
       </section>
 
       <section v-else class="hero hero-empty glass">
@@ -367,7 +415,7 @@ const trendLatest = computed(() => {
   grid-column: span 12;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   padding: 22px 24px 24px;
 }
 
@@ -422,6 +470,87 @@ const trendLatest = computed(() => {
 .hero-toggle:hover {
   background: rgba(255, 255, 255, 0.13);
   border-color: rgba(255, 255, 255, 0.22);
+}
+
+.hero-summary {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  letter-spacing: 0.01em;
+}
+
+.hero-total {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.hero-total strong {
+  margin-left: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact per-task rows for multi-task machines. */
+.task-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 28px;
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.task-list.dense {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.task-row {
+  display: grid;
+  grid-template-columns: minmax(60px, auto) minmax(0, 1fr) 78px 34px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.task-project {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.task-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--color-text-tertiary);
+}
+
+.task-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.task-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8e8e94, #ffffff);
+  transition: width 0.4s cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.task-pct {
+  font-size: 11px;
+  text-align: right;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .hero-track {
@@ -636,6 +765,33 @@ const trendLatest = computed(() => {
 
   .hero-copy {
     gap: 10px;
+  }
+
+  .hero-summary {
+    font-size: 14px;
+  }
+
+  .task-list,
+  .task-list.dense {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .task-row {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) 56px 32px;
+    gap: 8px;
+  }
+
+  .task-project {
+    font-size: 11.5px;
+  }
+
+  .task-name {
+    font-size: 10.5px;
+  }
+
+  .task-bar {
+    height: 3px;
   }
 
   .hero-project {

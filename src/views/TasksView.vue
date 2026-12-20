@@ -10,6 +10,7 @@ import {
 } from "../types/boinc";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
 import DataTable from "../components/DataTable.vue";
+import { canonicalProjectName } from "../utils/projectInfo";
 import type { ColumnMeta } from "../components/DataTable.vue";
 import EmptyState from "../components/EmptyState.vue";
 import StatusBadge from "../components/StatusBadge.vue";
@@ -82,7 +83,8 @@ const projectNameByUrl = computed(() => {
 });
 
 function projectName(url: string): string {
-  return projectNameByUrl.value.get(url) || url;
+  const raw = projectNameByUrl.value.get(url) ?? url;
+  return canonicalProjectName(url, raw);
 }
 
 function formatTime(seconds: number): string {

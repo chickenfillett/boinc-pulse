@@ -1,5 +1,6 @@
 /**
- * Offline Chinese cards for well-known BOINC projects.
+ * Offline cards for well-known BOINC projects: official English display
+ * names (untranslated) plus short Chinese research summaries.
  *
  * Why offline: the project APIs (`all_project_list.xml`, per-project
  * `project.xml`) are frequently unreachable or rate-limited, which made the
@@ -10,7 +11,7 @@
 import catalog from "../data/projects.zh.json";
 
 export interface ProjectCard {
-  /** Chinese display name. */
+  /** Official display name (English; WCG for World Community Grid). */
   name: string;
   /** Short label for tight layouts. */
   short: string;
@@ -56,12 +57,45 @@ export function lookupProjectCard(
   return null;
 }
 
-/** Chinese name when the catalog knows the project, otherwise the raw name. */
+/** Catalog name when known, otherwise the raw name. */
 export function displayProjectName(
   masterUrl: string | null | undefined,
   fallback: string,
 ): string {
   return lookupProjectCard(masterUrl)?.name ?? fallback;
+}
+
+
+/**
+ * Canonical, untranslated project name for tables and cards.
+ * Known projects keep their official English names (WCG for both
+ * World Community Grid and climateprediction.net); unknown projects keep
+ * the name reported by the BOINC client.
+ */
+export function canonicalProjectName(
+  masterUrl: string | null | undefined,
+  fallback: string,
+): string {
+  const host = hostOf(masterUrl ?? "");
+  if (
+    host === "climateprediction.net" ||
+    host.endsWith(".climateprediction.net") ||
+    host === "worldcommunitygrid.org" ||
+    host.endsWith(".worldcommunitygrid.org")
+  ) {
+    return "WCG";
+  }
+  const card = lookupProjectCard(masterUrl);
+  if (card) return card.name;
+  const raw = fallback.trim();
+  if (
+    /^climateprediction\.net$/i.test(raw) ||
+    /^world community grid$/i.test(raw) ||
+    /^worldcommunitygrid\.org$/i.test(raw)
+  ) {
+    return "WCG";
+  }
+  return fallback;
 }
 
 /**
