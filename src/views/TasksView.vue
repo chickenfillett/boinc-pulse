@@ -958,6 +958,16 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
   padding-right: 10px;
 }
 
+/* Essential columns only: project, progress, status. Timing and engine
+   details are intentionally hidden so the list reads at a glance. */
+.tasks-view :deep(.data-table .col-time),
+.tasks-view :deep(.data-table .col-deadline),
+.tasks-view :deep(.data-table .col-application),
+.tasks-view :deep(.data-table .col-resources),
+.tasks-view :deep(.data-table .col-name) {
+  display: none;
+}
+
 /* Progressive disclosure: as the window narrows, drop the longest
    secondary columns first so project / progress / status stay visible. */
 @media (max-width: 1399px) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted, provide } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, provide, nextTick } from "vue";
 import { onKeyStroke, useEventListener } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import { invoke } from "./lib/typedInvoke";
@@ -9,7 +9,6 @@ import { CONNECTION_STATE } from "./types/boinc";
 import ActivityControls from "./components/ActivityControls.vue";
 import PreferencesDialog from "./components/PreferencesDialog.vue";
 import AboutDialog from "./components/AboutDialog.vue";
-import StatusBar from "./components/StatusBar.vue";
 import SelectComputerDialog from "./components/SelectComputerDialog.vue";
 import ExitConfirmDialog from "./components/ExitConfirmDialog.vue";
 import ToastContainer from "./components/ToastContainer.vue";
@@ -25,7 +24,6 @@ import { useTasksStore } from "./stores/tasks";
 import { useProjectsStore } from "./stores/projects";
 import { useTransfersStore } from "./stores/transfers";
 import { useClientStore } from "./stores/client";
-import { getSuspendReasonText } from "./composables/useSuspendReasons";
 import { useStatisticsStore } from "./stores/statistics";
 import { useMessagesStore } from "./stores/messages";
 import { useNoticesStore } from "./stores/notices";
@@ -115,14 +113,6 @@ const hasSidebar = computed(
     connection.state === CONNECTION_STATE.CONNECTED ||
     connection.state === CONNECTION_STATE.RECONNECTING,
 );
-
-const hasStatusBar = computed(() => {
-  const client = useClientStore();
-  return !!(
-    getSuspendReasonText(client.status.task_suspend_reason) ||
-    getSuspendReasonText(client.status.gpu_suspend_reason)
-  );
-});
 
 const statusText = computed(() => {
   const state = connection.state;
@@ -480,6 +470,7 @@ onKeyStroke("Backspace", (e) => {
 onMounted(async () => {
   doUpdateCheck();
   autoConnect();
+  scheduleMeasureNav();
 
   try {
     const { listen } = await import("@tauri-apps/api/event");
@@ -581,6 +572,74 @@ const navGroups = computed(() => [
 function isActive(path: string): boolean {
   return route.path === path;
 }
+
+/* ---------- sliding navigation indicators ---------- */
+
+const MAIN_TAB_PATHS = ["/", "/tasks", "/projects", "/statistics"];
+const activeTabIndex = computed(() => {
+  if (showMoreSheet.value) return 4;
+  const index = MAIN_TAB_PATHS.indexOf(route.path);
+  return index >= 0 ? index : 4;
+});
+
+const sidebarNavEl = ref<HTMLElement | null>(null);
+const navIndicator = ref({
+  left: 0,
+  top: 0,
+  width: 0,
+  height: 0,
+  visible: false,
+  ready: false,
+});
+
+function measureNavIndicator() {
+  const nav = sidebarNavEl.value;
+  if (!nav) return;
+  const activeEl = nav.querySelector<HTMLElement>(".nav-item.active");
+  if (!activeEl) {
+    navIndicator.value.visible = false;
+    return;
+  }
+  const navRect = nav.getBoundingClientRect();
+  const itemRect = activeEl.getBoundingClientRect();
+  if (itemRect.width === 0 || itemRect.height === 0) return;
+  navIndicator.value = {
+    left: itemRect.left - navRect.left + nav.scrollLeft,
+    top: itemRect.top - navRect.top + nav.scrollTop,
+    width: itemRect.width,
+    height: itemRect.height,
+    visible: true,
+    ready: navIndicator.value.ready,
+  };
+}
+
+const navIndicatorStyle = computed(() => ({
+  width: `${navIndicator.value.width}px`,
+  height: `${navIndicator.value.height}px`,
+  transform: `translate3d(${navIndicator.value.left}px, ${navIndicator.value.top}px, 0)`,
+}));
+
+function scheduleMeasureNav() {
+  nextTick(() => {
+    measureNavIndicator();
+    if (navIndicator.value.visible && !navIndicator.value.ready) {
+      const reveal = () => {
+        navIndicator.value.ready = true;
+      };
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(reveal);
+      } else {
+        reveal();
+      }
+    }
+  });
+}
+
+watch(
+  [() => route.path, showMoreSheet, collapsedGroups, hasSidebar, sidebarOpen],
+  scheduleMeasureNav,
+);
+useEventListener(window, "resize", scheduleMeasureNav);
 
 /* ---------- shell header ---------- */
 
@@ -715,7 +774,17 @@ watch(
         <img src="/icon-dark.png" alt="" width="36" height="36" draggable="false" />
       </router-link>
 
-      <nav class="sidebar-nav" :aria-label="$t('sidebar.mainNav')">
+      <nav
+        ref="sidebarNavEl"
+        class="sidebar-nav"
+        :aria-label="$t('sidebar.mainNav')"
+      >
+        <span
+          class="nav-indicator"
+          :class="{ ready: navIndicator.ready }"
+          :style="navIndicatorStyle"
+          :aria-hidden="!navIndicator.visible"
+        ></span>
         <div v-for="group in navGroups" :key="group.key" class="nav-group">
           <button
             v-if="group.collapsible"
@@ -839,25 +908,27 @@ watch(
       </div>
     </header>
 
-    <main
-      id="main-content"
-      class="main-content"
-      :style="{ '--status-bar-offset': hasStatusBar ? '36px' : '0px' }"
-    >
+    <main id="main-content" class="main-content">
       <UpdateBanner v-if="updateAvailable && !dismissed" />
       <router-view />
     </main>
 
     <!-- Floating glass tab bar (compact < 900px layout) -->
-    <nav v-if="hasSidebar" class="bottom-tabs glass" :aria-label="$t('sidebar.mainNav')">
-      <router-link to="/" class="tab" :class="{ active: route.path === '/' }">
+    <nav
+      v-if="hasSidebar"
+      class="bottom-tabs"
+      :style="{ '--tab-index': activeTabIndex }"
+      :aria-label="$t('sidebar.mainNav')"
+    >
+      <span class="tab-indicator" aria-hidden="true"></span>
+      <router-link to="/" class="tab" :class="{ active: activeTabIndex === 0 }">
         <component :is="navIconFor('grid')" :size="20" :stroke-width="1.7" />
         <span>{{ $t("sidebar.overview") }}</span>
       </router-link>
       <router-link
         to="/tasks"
         class="tab"
-        :class="{ active: route.path === '/tasks' }"
+        :class="{ active: activeTabIndex === 1 }"
       >
         <component :is="navIconFor('cpu')" :size="20" :stroke-width="1.7" />
         <span>{{ $t("sidebar.tasks") }}</span>
@@ -865,7 +936,7 @@ watch(
       <router-link
         to="/projects"
         class="tab"
-        :class="{ active: route.path === '/projects' }"
+        :class="{ active: activeTabIndex === 2 }"
       >
         <component :is="navIconFor('folder')" :size="20" :stroke-width="1.7" />
         <span>{{ $t("sidebar.projects") }}</span>
@@ -873,7 +944,7 @@ watch(
       <router-link
         to="/statistics"
         class="tab"
-        :class="{ active: route.path === '/statistics' }"
+        :class="{ active: activeTabIndex === 3 }"
       >
         <component :is="navIconFor('chart')" :size="20" :stroke-width="1.7" />
         <span>{{ $t("sidebar.statistics") }}</span>
@@ -881,7 +952,7 @@ watch(
       <button
         type="button"
         class="tab"
-        :class="{ active: showMoreSheet }"
+        :class="{ active: activeTabIndex === 4 }"
         :aria-expanded="showMoreSheet"
         @click="showMoreSheet = !showMoreSheet"
       >
@@ -915,8 +986,6 @@ watch(
         <span>{{ $t("sidebar.preferences") }}</span>
       </button>
     </div>
-
-    <StatusBar v-if="hasSidebar" />
 
     <PreferencesDialog
       :open="showPreferences"
@@ -1201,7 +1270,6 @@ select {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding-bottom: var(--status-bar-offset, 0px);
 }
 
 /* ── Sidebar: floating glass rail ─────────────────────────────── */
@@ -1258,6 +1326,7 @@ select {
 }
 
 .sidebar-nav {
+  position: relative;
   flex: 1;
   width: 100%;
   min-height: 0;
@@ -1327,8 +1396,31 @@ select {
   transform: rotate(-90deg);
 }
 
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, width, height;
+}
+
+.nav-indicator.ready {
+  opacity: 1;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 0.8, 0.24, 1),
+    width 0.24s cubic-bezier(0.22, 0.8, 0.24, 1),
+    height 0.24s cubic-bezier(0.22, 0.8, 0.24, 1),
+    opacity 0.18s ease;
+}
+
 .nav-item {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1378,14 +1470,16 @@ select {
   opacity: 1;
 }
 
-.nav-item.active {
+.nav-item.active,
+.nav-item.active:hover {
   color: var(--color-text-primary);
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: transparent;
+  box-shadow: none;
 }
 
 .nav-item.active .nav-icon-wrap {
-  background: rgba(255, 255, 255, 0.16);
+  background: transparent;
+  box-shadow: none;
 }
 
 .nav-item.active .nav-icon {
@@ -1818,6 +1912,13 @@ select {
   }
 }
 
+/* Icon-only rail: an unlabeled status pill is just an empty outline. */
+@media (max-width: 1179px) {
+  .sidebar-status {
+    display: none;
+  }
+}
+
 /* ════════════════════════════════════════════════════════════════
    Compact layout < 900px: bottom glass tab bar, no rail/topbar
    ════════════════════════════════════════════════════════════════ */
@@ -1869,22 +1970,38 @@ select {
     z-index: 35;
     display: flex;
     align-items: stretch;
-    height: 62px;
-    padding: 6px;
-    gap: 2px;
-    border-radius: 26px;
-    background: linear-gradient(
-      180deg,
-      rgba(44, 44, 48, 0.88) 0%,
-      rgba(18, 18, 21, 0.9) 100%
-    );
-    -webkit-backdrop-filter: blur(28px) saturate(var(--glass-saturate));
-    backdrop-filter: blur(28px) saturate(var(--glass-saturate));
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-highlight), var(--glass-shadow-float);
+    height: 60px;
+    padding: 0;
+    gap: 6px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .tab-indicator {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc((100% - 24px) / 5);
+    z-index: 0;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    -webkit-backdrop-filter: blur(18px) saturate(var(--glass-saturate));
+    backdrop-filter: blur(18px) saturate(var(--glass-saturate));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+    will-change: transform;
+    transition: transform 0.32s cubic-bezier(0.22, 0.8, 0.24, 1);
+    transform: translate3d(calc(var(--tab-index, 0) * (100% + 6px)), 0, 0);
   }
 
   .tab {
+    position: relative;
+    z-index: 1;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -1895,26 +2012,28 @@ select {
     border: none;
     border-radius: 20px;
     background: transparent;
-    color: var(--color-text-tertiary);
+    color: rgba(255, 255, 255, 0.72);
     font-family: inherit;
     font-size: 10px;
     font-weight: 500;
     letter-spacing: 0.02em;
     text-decoration: none;
     cursor: pointer;
-    position: relative;
-    transition: color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+    transition: color 0.22s ease;
     -webkit-tap-highlight-color: transparent;
   }
 
+  .tab svg {
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
+  }
+
   .tab.active {
-    color: var(--color-text-primary);
-    background: rgba(255, 255, 255, 0.13);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    color: #ffffff;
   }
 
   .tab:active {
-    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
   }
 
   .sheet-backdrop {

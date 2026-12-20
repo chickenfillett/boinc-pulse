@@ -265,7 +265,12 @@ const columns: ColumnDef<Project, unknown>[] = [
     cell: (info) =>
       h(
         "div",
-        { class: "status-stack" },
+        {
+          class: "status-stack",
+          title: projectStatusItems(info.row.original)
+            .map((item) => item.text)
+            .join(" · "),
+        },
         projectStatusItems(info.row.original).map((item) =>
           h(StatusBadge, { variant: item.variant }, () => item.text),
         ),
@@ -1354,6 +1359,19 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 .projects-view :deep(.data-table td) {
   padding-left: 10px;
   padding-right: 10px;
+}
+
+/* Essential columns only: project, total credit, one status badge. */
+.projects-view :deep(.data-table .col-account),
+.projects-view :deep(.data-table .col-team),
+.projects-view :deep(.data-table .col-avgCredit),
+.projects-view :deep(.data-table .col-share),
+.projects-view :deep(.data-table .col-source) {
+  display: none;
+}
+
+.projects-view :deep(.status-stack > :not(:first-child)) {
+  display: none;
 }
 
 @media (max-width: 1320px) {
