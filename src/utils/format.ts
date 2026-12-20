@@ -17,14 +17,53 @@ function trimZeros(value: string): string {
   return value.replace(/\.0+$/, "").replace(/(\.\d*[1-9])0+$/, "$1");
 }
 
+type CreditParts = { value: string; unit: string };
+
+function isChineseLocale(locale: string): boolean {
+  return locale.toLowerCase().startsWith("zh");
+}
+
+/** English compact credit parts: 247,000 → 247K, 1,234,567 → 1.23M. */
+function englishCreditParts(value: number): CreditParts {
+  const abs = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+  if (abs >= 1_000_000_000) {
+    return {
+      value: `${sign}${trimZeros((abs / 1_000_000_000).toFixed(2))}`,
+      unit: "B",
+    };
+  }
+  if (abs >= 1_000_000) {
+    return {
+      value: `${sign}${trimZeros((abs / 1_000_000).toFixed(2))}`,
+      unit: "M",
+    };
+  }
+  if (abs >= TEN_THOUSAND) {
+    return {
+      value: `${sign}${trimZeros((abs / 1_000).toFixed(1))}`,
+      unit: "K",
+    };
+  }
+  return { value: `${sign}${Math.round(abs).toLocaleString("en-US")}`, unit: "" };
+}
+
 /**
- * Format a credit-like integer with Chinese units.
- *   8_641_260   → "864.1 万"
- *   123_456_789 → "1.23 亿"
- *   9_500       → "9,500"
+ * Format a credit-like integer. Chinese locales use 万 / 亿; English locales
+ * use K / M / B so the UI never leaks Chinese units into other languages.
+ *   8_641_260 → "864.1 万" (zh) / "8.64M" (en)
+ *   247_000   → "24.7 万" (zh) / "247K" (en)
+ *   9_500     → "9,500"
  */
-export function formatCredit(value: number | null | undefined): string {
+export function formatCredit(
+  value: number | null | undefined,
+  locale = "zh_CN",
+): string {
   if (value == null || !Number.isFinite(value)) return "—";
+  if (!isChineseLocale(locale)) {
+    const parts = englishCreditParts(value);
+    return `${parts.value}${parts.unit}`;
+  }
   const abs = Math.abs(value);
   const sign = value < 0 ? "-" : "";
   if (abs >= ONE_HUNDRED_MILLION) {
@@ -37,11 +76,12 @@ export function formatCredit(value: number | null | undefined): string {
 }
 
 /** Same rules as formatCredit but without the trailing unit, for tight tiles. */
-export function formatCreditParts(value: number | null | undefined): {
-  value: string;
-  unit: string;
-} {
+export function formatCreditParts(
+  value: number | null | undefined,
+  locale = "zh_CN",
+): CreditParts {
   if (value == null || !Number.isFinite(value)) return { value: "—", unit: "" };
+  if (!isChineseLocale(locale)) return englishCreditParts(value);
   const abs = Math.abs(value);
   const sign = value < 0 ? "-" : "";
   if (abs >= ONE_HUNDRED_MILLION) {

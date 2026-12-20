@@ -13,7 +13,8 @@
  *     plot in a 460px window. Readings now render in a fixed strip above the
  *     chart, so nothing is ever obscured.
  *
- * Numbers and dates go through the Chinese formatters (万 / 亿, 月日).
+ * Numbers and dates follow the active locale (万 / 亿 / 月日 for Chinese,
+ * K / M / B and "Dec 20" for English).
  */
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -35,7 +36,7 @@ const props = withDefaults(
   { mode: "delta", height: 190, range: "30" },
 );
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const containerRef = ref<HTMLElement | null>(null);
 const measuredWidth = ref(420);
@@ -198,7 +199,10 @@ function linePath(actor: Actor): string {
 const yTicks = computed(() => [0, 0.5, 1].map((f) => f * yMax.value));
 
 function tickLabel(value: number): string {
-  const parts = formatCreditParts(value);
+  if (!locale.value.toLowerCase().startsWith("zh")) {
+    return formatCredit(value, locale.value);
+  }
+  const parts = formatCreditParts(value, locale.value);
   return parts.unit ? `${parts.value}${parts.unit}` : parts.value;
 }
 
@@ -227,6 +231,12 @@ function shortDate(day: number): string {
 
 function longDate(day: number): string {
   const date = new Date(day * 1000);
+  if (!locale.value.toLowerCase().startsWith("zh")) {
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+    }).format(date);
+  }
   return `${date.getMonth() + 1}月${date.getDate()}日`;
 }
 
@@ -284,10 +294,10 @@ const latestTotal = computed(() => {
       <template v-if="reading">
         <span class="reading-date">{{ reading.date }}</span>
         <span class="reading-main">
-          {{ isDelta ? "+" : "" }}{{ formatCredit(reading.delta) }}
+          {{ isDelta ? "+" : "" }}{{ formatCredit(reading.delta, locale) }}
         </span>
         <span class="reading-total">
-          {{ t("statistics.chart.level") }} {{ formatCredit(reading.level) }}
+          {{ t("statistics.chart.level") }} {{ formatCredit(reading.level, locale) }}
         </span>
       </template>
       <span v-else class="reading-empty">{{ t("statistics.chart.noData") }}</span>
@@ -384,7 +394,7 @@ const latestTotal = computed(() => {
         {{ t(SERIES[actor].labelKey) }}
       </span>
       <span v-if="isDelta && latestTotal > 0" class="legend-total">
-        {{ t("statistics.chart.latest") }} {{ formatCredit(latestTotal) }}
+        {{ t("statistics.chart.latest") }} {{ formatCredit(latestTotal, locale) }}
       </span>
     </footer>
   </section>

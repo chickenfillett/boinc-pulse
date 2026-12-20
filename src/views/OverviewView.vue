@@ -20,7 +20,7 @@ import { formatCreditParts, formatPercent } from "../utils/format";
 import { canonicalProjectName } from "../utils/projectInfo";
 import { colorForIndex } from "../constants/chartColors";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const tasksStore = useTasksStore();
 const projectsStore = useProjectsStore();
@@ -295,25 +295,25 @@ const trendLatest = computed(() => {
         <div class="metric">
           <span class="metric-label">{{ t("overview.metric.totalCredit") }}</span>
           <span class="metric-value">
-            {{ formatCreditParts(totalCredit).value }}<em>{{ formatCreditParts(totalCredit).unit }}</em>
+            {{ formatCreditParts(totalCredit, locale).value }}<em>{{ formatCreditParts(totalCredit, locale).unit }}</em>
           </span>
         </div>
         <div class="metric">
           <span class="metric-label">{{ t("overview.metric.hostCredit") }}</span>
           <span class="metric-value">
-            {{ formatCreditParts(hostCredit).value }}<em>{{ formatCreditParts(hostCredit).unit }}</em>
+            {{ formatCreditParts(hostCredit, locale).value }}<em>{{ formatCreditParts(hostCredit, locale).unit }}</em>
           </span>
         </div>
         <div class="metric">
           <span class="metric-label">{{ t("overview.metric.dailyCredit") }}</span>
           <span class="metric-value">
-            {{ formatCreditParts(dailyCredit).value }}<em>{{ formatCreditParts(dailyCredit).unit }}</em>
+            {{ formatCreditParts(dailyCredit, locale).value }}<em>{{ formatCreditParts(dailyCredit, locale).unit }}</em>
           </span>
         </div>
         <div class="metric">
           <span class="metric-label">{{ t("overview.metric.completedTasks") }}</span>
           <span class="metric-value">
-            {{ formatCreditParts(completedTasks).value }}<em>{{ formatCreditParts(completedTasks).unit }}</em>
+            {{ formatCreditParts(completedTasks, locale).value }}<em>{{ formatCreditParts(completedTasks, locale).unit }}</em>
           </span>
         </div>
       </section>
@@ -345,7 +345,7 @@ const trendLatest = computed(() => {
         <header class="card-head">
           <span class="card-title">{{ t("overview.trendTitle") }}</span>
           <span v-if="trendLatest != null" class="trend-value">
-            {{ formatCreditParts(trendLatest).value }}<em>{{ formatCreditParts(trendLatest).unit }}</em>
+            {{ formatCreditParts(trendLatest, locale).value }}<em>{{ formatCreditParts(trendLatest, locale).unit }}</em>
           </span>
         </header>
         <div v-if="trendPoints.length > 1" class="trend-chart">
