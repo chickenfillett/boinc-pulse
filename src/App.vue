@@ -910,13 +910,15 @@ watch(
 
     <main id="main-content" class="main-content">
       <UpdateBanner v-if="updateAvailable && !dismissed" />
-      <router-view />
+      <div class="page-host">
+        <router-view />
+      </div>
     </main>
 
     <!-- Floating glass tab bar (compact < 900px layout) -->
     <nav
       v-if="hasSidebar"
-      class="bottom-tabs"
+      class="bottom-tabs glass"
       :style="{ '--tab-index': activeTabIndex }"
       :aria-label="$t('sidebar.mainNav')"
     >
@@ -1264,6 +1266,15 @@ select {
 }
 
 .main-content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.page-host {
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -1962,8 +1973,23 @@ select {
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Original bottom-bar geometry (62px tall, 6px inset, 2px gaps) with
-     the outer glass frame removed: only the selected-tab bubble remains. */
+  /* Content dissolves before the bottom edge instead of showing a hard
+     slice of the next card as a rectangle above the glass tab bar. */
+  .page-host {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 34px),
+      transparent calc(100% - 10px)
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 34px),
+      transparent calc(100% - 10px)
+    );
+  }
+
+  /* Floating glass bottom plate, restored to its original geometry;
+     only the selected-tab bubble slides inside it. */
   .bottom-tabs {
     position: fixed;
     left: 12px;
@@ -1975,12 +2001,16 @@ select {
     height: 62px;
     padding: 6px;
     gap: 2px;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    border-radius: 26px;
+    background: linear-gradient(
+      180deg,
+      rgba(44, 44, 48, 0.88) 0%,
+      rgba(18, 18, 21, 0.9) 100%
+    );
+    -webkit-backdrop-filter: blur(28px) saturate(var(--glass-saturate));
+    backdrop-filter: blur(28px) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight), var(--glass-shadow-float);
   }
 
   .tab-indicator {
@@ -1992,8 +2022,6 @@ select {
     z-index: 0;
     border-radius: 20px;
     background: rgba(255, 255, 255, 0.14);
-    -webkit-backdrop-filter: blur(18px) saturate(var(--glass-saturate));
-    backdrop-filter: blur(18px) saturate(var(--glass-saturate));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     pointer-events: none;
     will-change: transform;
