@@ -1962,6 +1962,8 @@ select {
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* Original bottom-bar geometry (62px tall, 6px inset, 2px gaps) with
+     the outer glass frame removed: only the selected-tab bubble remains. */
   .bottom-tabs {
     position: fixed;
     left: 12px;
@@ -1970,9 +1972,9 @@ select {
     z-index: 35;
     display: flex;
     align-items: stretch;
-    height: 60px;
-    padding: 0;
-    gap: 6px;
+    height: 62px;
+    padding: 6px;
+    gap: 2px;
     border: none;
     border-radius: 0;
     background: transparent;
@@ -1983,20 +1985,20 @@ select {
 
   .tab-indicator {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: calc((100% - 24px) / 5);
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 20px) / 5);
     z-index: 0;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.14);
     -webkit-backdrop-filter: blur(18px) saturate(var(--glass-saturate));
     backdrop-filter: blur(18px) saturate(var(--glass-saturate));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     pointer-events: none;
     will-change: transform;
     transition: transform 0.32s cubic-bezier(0.22, 0.8, 0.24, 1);
-    transform: translate3d(calc(var(--tab-index, 0) * (100% + 6px)), 0, 0);
+    transform: translate3d(calc(var(--tab-index, 0) * (100% + 2px)), 0, 0);
   }
 
   .tab {
