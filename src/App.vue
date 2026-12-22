@@ -779,15 +779,6 @@ watch(
 
     <!-- Floating glass navigation rail -->
     <aside v-if="hasSidebar" class="sidebar" :class="{ open: sidebarOpen }">
-      <router-link
-        to="/"
-        class="brand"
-        :aria-label="$t('sidebar.overview')"
-        @click="sidebarOpen = false"
-      >
-        <img src="/icon-dark.png" alt="" width="36" height="36" draggable="false" />
-      </router-link>
-
       <nav
         ref="sidebarNavEl"
         class="sidebar-nav"
@@ -933,10 +924,8 @@ watch(
     <nav
       v-if="hasSidebar"
       class="bottom-tabs glass"
-      :style="{ '--tab-index': activeTabIndex }"
       :aria-label="$t('sidebar.mainNav')"
     >
-      <span class="tab-indicator" aria-hidden="true"></span>
       <router-link to="/" class="tab" :class="{ active: activeTabIndex === 0 }">
         <component :is="navIconFor('grid')" :size="20" :stroke-width="1.7" />
         <span>{{ $t("sidebar.overview") }}</span>
@@ -1322,32 +1311,6 @@ select {
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 15px;
-  flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px -10px rgba(0, 0, 0, 0.65);
-  margin-bottom: 8px;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.brand:hover {
-  transform: translateY(-1px) scale(1.03);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 24px -10px rgba(0, 0, 0, 0.7);
-}
-
-.brand img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
 }
 
 .sidebar-nav {
@@ -1866,11 +1829,6 @@ select {
     padding: 16px 12px 12px;
   }
 
-  .brand {
-    align-self: center;
-    margin-bottom: 10px;
-  }
-
   .nav-group {
     align-items: stretch;
     gap: 2px;
@@ -1989,7 +1947,7 @@ select {
   }
 
   .app.has-sidebar .main-content {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 
   /* Content dissolves before the bottom edge instead of showing a hard
@@ -1997,30 +1955,30 @@ select {
   .page-host {
     -webkit-mask-image: linear-gradient(
       to bottom,
-      #000 calc(100% - 34px),
-      transparent calc(100% - 10px)
+      #000 calc(100% - 24px),
+      transparent calc(100% - 6px)
     );
     mask-image: linear-gradient(
       to bottom,
-      #000 calc(100% - 34px),
-      transparent calc(100% - 10px)
+      #000 calc(100% - 24px),
+      transparent calc(100% - 6px)
     );
   }
 
-  /* Floating glass bottom plate, restored to its original geometry;
-     only the selected-tab bubble slides inside it. */
+  /* Single-layer capsule: one frosted plate only, no nested highlight
+     rectangle behind the active tab. Active state is icon/label brightness. */
   .bottom-tabs {
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     z-index: 35;
     display: flex;
     align-items: stretch;
-    height: 62px;
-    padding: 6px;
+    height: 52px;
+    padding: 5px;
     gap: 2px;
-    border-radius: 26px;
+    border-radius: 999px;
     background: linear-gradient(
       180deg,
       rgba(44, 44, 48, 0.88) 0%,
@@ -2030,22 +1988,6 @@ select {
     backdrop-filter: blur(28px) saturate(var(--glass-saturate));
     border: 1px solid var(--glass-border);
     box-shadow: var(--glass-highlight), var(--glass-shadow-float);
-  }
-
-  .tab-indicator {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: 6px;
-    width: calc((100% - 20px) / 5);
-    z-index: 0;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    pointer-events: none;
-    will-change: transform;
-    transition: transform 0.32s cubic-bezier(0.22, 0.8, 0.24, 1);
-    transform: translate3d(calc(var(--tab-index, 0) * (100% + 2px)), 0, 0);
   }
 
   .tab {
@@ -2079,6 +2021,7 @@ select {
 
   .tab.active {
     color: #ffffff;
+    font-weight: 600;
   }
 
   .tab:active {
@@ -2099,7 +2042,7 @@ select {
     position: fixed;
     left: 16px;
     right: 16px;
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
     z-index: 36;
     display: flex;
     flex-direction: column;
