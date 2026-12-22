@@ -747,7 +747,7 @@
     "email": "Email",
     "password": "Password",
     "username": "Username",
-    "name": "Name",
+    "name": "Display name",
     "teamOptional": "Team name (optional)",
     "createAndAttach": "Create & Attach",
     "attach": "Attach",
@@ -756,7 +756,69 @@
     "enterCredentials": "Please enter email and password",
     "accountCreationFailed": "Account creation failed",
     "accountLookupFailed": "Account lookup failed",
-    "attachFailed": "Attach failed"
+    "attachFailed": "Attach failed",
+    "creationDisabledTitle": "This project does not allow account creation from the client",
+    "creationDisabledBody": "The project server has disabled sign-ups through BOINC Manager (this is true for Einstein@Home among others). It has nothing to do with your computer model or operating system. Register on the project website first, then come back, choose “Login”, and attach with the same email and password.",
+    "openProjectSite": "Open project website to register / manage account",
+    "configUnavailable": "Could not read this project's sign-up rules. Continuing in “Login” mode; if the project disables client sign-ups, submitting will explain why and link to the website.",
+    "serverDetails": "Raw server message",
+    "errors": {
+      "disabled": {
+        "title": "This project has disabled sign-ups in the client",
+        "cause": "The project server does not allow BOINC Manager to create new accounts — common for Einstein@Home. This is not a problem with your computer, OS or network.",
+        "action": "Use the link below to register on the project website, then come back, switch to “Login”, and attach with the email and password you registered."
+      },
+      "emailExists": {
+        "title": "That email is already registered with this project",
+        "cause": "The project already has an account for this email. You may have registered before, or entered a different password.",
+        "action": "Switch to “Login” and use your original password. If you forgot it, reset it via the project website link below."
+      },
+      "usernameTaken": {
+        "title": "That username is already taken",
+        "cause": "This project requires unique usernames and an account with this name already exists.",
+        "action": "Choose another username and try again. If this is your account, switch to “Login”."
+      },
+      "weakPassword": {
+        "title": "Password does not meet the project's rules",
+        "cause": "The project server rejected this password: it may be too short, too weak, or missing required characters.",
+        "action": "Use a stronger password of at least {min} characters (avoid your email name, common words or digits only) and submit again."
+      },
+      "invalidEmail": {
+        "title": "Invalid email address",
+        "cause": "The project server considers the email malformed or empty.",
+        "action": "Check the full address (e.g. name@example.com), remove extra spaces and retry."
+      },
+      "lookupFailed": {
+        "title": "Account not found or wrong email / password",
+        "cause": "No account was found for this email at this project, or the password is incorrect. You may not have registered here yet, or used another email.",
+        "action": "Check your email and password. If you never signed up, register on the website or use “Create Account”. If you forgot the password, reset it on the website."
+      },
+      "missingFields": {
+        "title": "Required sign-up information is missing",
+        "cause": "A required field (email, password, username or display name) is empty or in a format the project does not accept.",
+        "action": "Fill in every field and retry; if the project requires a username, the display name cannot be empty."
+      },
+      "invite": {
+        "title": "This project requires an invitation code",
+        "cause": "It only accepts invited users or applications through its website, so BOINC Manager cannot create an account directly.",
+        "action": "Apply through the project website, then come back and attach with “Login” once you have an account."
+      },
+      "network": {
+        "title": "Cannot reach the project server",
+        "cause": "The connection timed out, the server is temporarily unavailable, a local proxy/firewall is blocking it, or the project is under maintenance.",
+        "action": "Check your network and proxy settings, confirm the project website opens in a browser, then retry. If it still fails, try again later."
+      },
+      "attachRejected": {
+        "title": "Account accepted, but attaching the project failed",
+        "cause": "The project server rejected the attach request: it may have paused work distribution, require a different client version, or restrict this account.",
+        "action": "Retry later; verify you can log in on the project website, and check the Event Log for project messages if it persists."
+      },
+      "unknown": {
+        "title": "The operation did not complete",
+        "cause": "The project server returned an unclassified error, usually a temporary project-side restriction, a sign-up rule change, or a web verification requirement.",
+        "action": "Check your email, password and username. If it still fails, register or log in on the project website, then return here and use “Login”. The raw server message is kept below for troubleshooting."
+      }
+    }
   },
   "exclusiveApps": {
     "title": "Pause BOINC When These Apps Run",

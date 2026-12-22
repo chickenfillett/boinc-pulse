@@ -49,7 +49,15 @@ const projects = useProjectsStore();
 const step = ref(1);
 const projectList = ref<ProjectListEntry[]>([]);
 const loading = ref(false);
-const error = ref("");
+interface ErrorView {
+  title: string;
+  cause: string;
+  action: string;
+  raw: string;
+}
+const errorInfo = ref<ErrorView | null>(null);
+const configNotice = ref("");
+const loadError = ref("");
 const search = ref("");
 const manualUrl = ref("");
 
@@ -68,6 +76,99 @@ const userName = ref("");
 const teamName = ref("");
 const termsAccepted = ref(false);
 const authMode = ref<"login" | "create">("login");
+
+const projectSiteUrl = computed(() => {
+  const raw =
+    selectedProject.value?.url ||
+    projectConfig.value?.master_url ||
+    manualUrl.value ||
+    "";
+  if (!raw) return "";
+  try {
+    const base = raw.endsWith("/") ? raw : `${raw}/`;
+    return new URL("create_account_form.php", base).href;
+  } catch {
+    return raw;
+  }
+});
+
+/** Both flags mean "cannot sign up from BOINC Manager" (project or client only). */
+const creationDisabled = computed(
+  () =>
+    !!projectConfig.value?.account_creation_disabled ||
+    !!projectConfig.value?.client_account_creation_disabled,
+);
+
+/**
+ * Turn raw BOINC / project-server errors into a definite cause and next step.
+ * The official Manager surfaces the server's English string verbatim; users
+ * have no idea whether it is their PC, their password, or the project.
+ */
+function buildError(raw: string, context: "create" | "lookup" | "attach" | "config" | "list"): ErrorView {
+  const text = (raw || "").trim();
+  const low = text.toLowerCase();
+  let key = "unknown";
+  if (/invite|invitation/.test(low)) key = "invite";
+  else if (
+    /account creation.*(disabled|not allowed|closed)|creation.*(disabled|not allowed)|disabled.*account creation|client.*creation.*disabled/.test(low)
+  )
+    key = "disabled";
+  else if (
+    context === "create" &&
+    /user\s?name|username/.test(low) &&
+    /exist|taken|in use|already|registered/.test(low)
+  )
+    key = "usernameTaken";
+  else if (
+    /email/.test(low) &&
+    /exist|already|in use|registered|duplicate/.test(low)
+  )
+    key = "emailExists";
+  else if (
+    /passw|password|passwd/.test(low) &&
+    /short|weak|length|at least|\d+\s*char|too|invalid|missing/.test(low)
+  )
+    key = "weakPassword";
+  else if (
+    /email/.test(low) &&
+    /invalid|bad|missing|malformed|not valid|required/.test(low)
+  )
+    key = "invalidEmail";
+  else if (
+    context === "lookup" &&
+    /not found|no account|unknown|invalid|incorrect|check.*(email|password)|email address and password|bad (email|password)|authentication|login failed/.test(low)
+  )
+    key = "lookupFailed";
+  else if (/missing.*(parameter|field|name|email)|bad parameter/.test(low))
+    key = "missingFields";
+  else if (
+    /timed? ?out|timeout|could ?n[o']?t connect|could not connect|failed to connect|network|resolve (host|name)|dns|unreachable|connection refused|temporarily unavailable|maintenance|service unavailable|50[234]/.test(low)
+  )
+    key = "network";
+  else if (context === "attach" && /not found|invalid|unable|failed|rejected|error/.test(low))
+    key = "attachRejected";
+
+  const minLen = projectConfig.value?.min_passwd_length;
+  const trp = (part: "title" | "cause" | "action") =>
+    t(`projectAttach.errors.${key}.${part}`, { min: minLen || 8 });
+  return { title: trp("title"), cause: trp("cause"), action: trp("action"), raw: text };
+}
+
+function showError(
+  raw: string,
+  context: "create" | "lookup" | "attach" | "config" | "list",
+  fallback = "",
+) {
+  errorInfo.value = buildError(raw || fallback, context);
+}
+
+function showValidation(title: string) {
+  errorInfo.value = { title, cause: "", action: "", raw: "" };
+}
+
+function clearError() {
+  errorInfo.value = null;
+}
 
 const filteredProjects = computed(() => {
   if (!search.value) return projectList.value;
@@ -94,7 +195,7 @@ async function loadProjects() {
   try {
     projectList.value = await getAllProjectsList();
   } catch (e) {
-    error.value = String(e);
+    loadError.value = buildError(String(e), "list").title;
   } finally {
     loading.value = false;
   }
@@ -103,6 +204,7 @@ async function loadProjects() {
 function selectProject(project: ProjectListEntry) {
   selectedProject.value = project;
   manualUrl.value = project.url;
+  clearError();
   fetchConfig();
 }
 
@@ -115,7 +217,9 @@ function goToStep2Manual() {
 async function fetchConfig() {
   step.value = 2;
   loading.value = true;
-  error.value = "";
+  clearError();
+  configNotice.value = "";
+  loadError.value = "";
   projectConfig.value = null;
 
   try {
@@ -133,18 +237,28 @@ async function fetchConfig() {
 
     if (config && config.error_num === 0) {
       projectConfig.value = config;
+      if (
+        config.account_creation_disabled ||
+        config.client_account_creation_disabled
+      ) {
+        authMode.value = "login";
+      }
       if (config.terms_of_use) {
         step.value = 3;
       } else {
         step.value = 4;
       }
     } else {
-      // Skip config if it fails, go directly to credentials
+      // Do not silently pretend rules are unknown: explain and continue with login.
+      configNotice.value = t("projectAttach.configUnavailable");
+      authMode.value = "login";
       step.value = 4;
     }
-  } catch {
-    // Skip config on error, go directly to credentials
+  } catch (e) {
+    configNotice.value = t("projectAttach.configUnavailable");
+    authMode.value = "login";
     step.value = 4;
+    void e;
   } finally {
     loading.value = false;
   }
@@ -152,7 +266,11 @@ async function fetchConfig() {
 
 async function doAttach() {
   if (!email.value || !password.value) {
-    error.value = t("projectAttach.enterCredentials");
+    showValidation(t("projectAttach.enterCredentials"));
+    return;
+  }
+  if (authMode.value === "create" && creationDisabled.value) {
+    showError("account creation is disabled", "create");
     return;
   }
 
@@ -160,7 +278,7 @@ async function doAttach() {
   if (!url) return;
 
   step.value = 5;
-  error.value = "";
+  clearError();
   loading.value = true;
 
   try {
@@ -186,8 +304,11 @@ async function doAttach() {
       }
 
       if (!accountResult || accountResult.error_num !== 0) {
-        error.value =
-          accountResult?.error_msg || t("projectAttach.accountCreationFailed");
+        showError(
+          accountResult?.error_msg || "",
+          "create",
+          t("projectAttach.accountCreationFailed"),
+        );
         step.value = 4;
         loading.value = false;
         return;
@@ -210,8 +331,11 @@ async function doAttach() {
       }
 
       if (!accountResult || accountResult.error_num !== 0) {
-        error.value =
-          accountResult?.error_msg || t("projectAttach.accountLookupFailed");
+        showError(
+          accountResult?.error_msg || "",
+          "lookup",
+          t("projectAttach.accountLookupFailed"),
+        );
         step.value = 4;
         loading.value = false;
         return;
@@ -237,12 +361,15 @@ async function doAttach() {
       step.value = 6;
       projects.fetchProjects();
     } else {
-      error.value =
-        attachResult?.messages?.join(", ") || t("projectAttach.attachFailed");
+      showError(
+        attachResult?.messages?.join(", ") || "",
+        "attach",
+        t("projectAttach.attachFailed"),
+      );
       step.value = 4;
     }
   } catch (e) {
-    error.value = String(e);
+    showError(String(e), "create");
     step.value = 4;
   } finally {
     loading.value = false;
@@ -251,7 +378,9 @@ async function doAttach() {
 
 function reset() {
   step.value = 1;
-  error.value = "";
+  clearError();
+  configNotice.value = "";
+  loadError.value = "";
   search.value = "";
   email.value = "";
   password.value = "";
@@ -320,6 +449,10 @@ onKeyStroke("Escape", () => {
 
           <div v-if="loading" class="wizard-loading">
             {{ $t("projectAttach.loadingList") }}
+          </div>
+          <div v-else-if="loadError" class="wizard-error" role="alert">
+            <strong>{{ loadError }}</strong>
+            <p>{{ $t("projectAttach.errors.network.action") }}</p>
           </div>
 
           <div v-else class="project-list">
@@ -404,10 +537,25 @@ onKeyStroke("Escape", () => {
             {{ selectedProject?.name || projectConfig?.name || manualUrl }}
           </div>
 
-          <div
-            v-if="!projectConfig?.account_creation_disabled"
-            class="auth-tabs"
-          >
+          <div v-if="configNotice" class="wizard-notice warn">
+            <p>{{ configNotice }}</p>
+          </div>
+
+          <div v-if="creationDisabled" class="wizard-notice" role="status">
+            <strong>{{ $t("projectAttach.creationDisabledTitle") }}</strong>
+            <p>{{ $t("projectAttach.creationDisabledBody") }}</p>
+            <a
+              v-if="projectSiteUrl"
+              :href="projectSiteUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="wizard-link"
+            >
+              {{ $t("projectAttach.openProjectSite") }} ↗
+            </a>
+          </div>
+
+          <div v-if="!creationDisabled" class="auth-tabs">
             <button
               class="auth-tab"
               :class="{ active: authMode === 'login' }"
@@ -424,7 +572,26 @@ onKeyStroke("Escape", () => {
             </button>
           </div>
 
-          <div v-if="error" class="wizard-error">{{ error }}</div>
+          <div v-if="errorInfo" class="wizard-error" role="alert">
+            <strong>{{ errorInfo.title }}</strong>
+            <p v-if="errorInfo.cause">{{ errorInfo.cause }}</p>
+            <p v-if="errorInfo.action" class="wizard-error-action">
+              {{ errorInfo.action }}
+            </p>
+            <a
+              v-if="projectSiteUrl"
+              :href="projectSiteUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="wizard-link"
+            >
+              {{ $t("projectAttach.openProjectSite") }} ↗
+            </a>
+            <details v-if="errorInfo.raw" class="wizard-raw">
+              <summary>{{ $t("projectAttach.serverDetails") }}</summary>
+              <code>{{ errorInfo.raw }}</code>
+            </details>
+          </div>
 
           <label class="field">
             <span>{{ $t("projectAttach.email") }}</span>
@@ -560,9 +727,70 @@ onKeyStroke("Escape", () => {
   color: var(--color-danger);
   font-size: var(--font-size-sm);
   margin-bottom: var(--space-md);
-  padding: 8px 12px;
+  padding: 10px 12px;
   background: var(--color-danger-light);
   border-radius: var(--radius-sm);
+  line-height: 1.5;
+}
+.wizard-error strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.wizard-error p {
+  margin: 0 0 4px;
+  color: var(--color-text-secondary);
+}
+.wizard-error-action {
+  color: var(--color-text-primary) !important;
+  font-weight: 500;
+}
+.wizard-notice {
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  margin-bottom: var(--space-md);
+  padding: 10px 12px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+}
+.wizard-notice strong {
+  display: block;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+.wizard-notice p {
+  margin: 0 0 6px;
+}
+.wizard-notice.warn {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+.wizard-link {
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--color-accent-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.wizard-link:hover {
+  text-decoration: underline;
+}
+.wizard-raw {
+  margin-top: 8px;
+  color: var(--color-text-tertiary);
+}
+.wizard-raw summary {
+  cursor: pointer;
+  font-size: var(--font-size-xs);
+}
+.wizard-raw code {
+  display: block;
+  margin-top: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
 .search-input {
