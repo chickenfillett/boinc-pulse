@@ -1257,7 +1257,7 @@ select {
   padding: 14px;
 }
 
-.app > :not(.ambient-bg):not(.sidebar):not(.bottom-tabs):not(.more-sheet):not(.sheet-backdrop):not(.sidebar-backdrop):not(.hamburger-btn):not(.status-bar) {
+.app > :not(.ambient-bg):not(.sidebar):not(.bottom-tabs):not(.more-sheet):not(.sheet-backdrop):not(.sidebar-backdrop):not(.hamburger-btn):not(.status-bar):not(.topbar) {
   position: relative;
   z-index: 1;
 }
@@ -1548,6 +1548,8 @@ select {
 /* ── Topbar ───────────────────────────────────────────────────── */
 
 .topbar {
+  position: relative;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1645,7 +1647,7 @@ select {
 
 .topbar :deep(.segmented) {
   flex: none;
-  width: 108px;
+  width: 162px;
   height: 30px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.055);
@@ -1657,13 +1659,8 @@ select {
 .topbar :deep(.segment) {
   border-right: none;
   border-radius: 999px;
-  padding: 0;
+  padding: 0 6px;
   transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.topbar :deep(.segment svg) {
-  width: 13px;
-  height: 13px;
 }
 
 .topbar :deep(.segment:hover:not(.active)) {
@@ -1694,9 +1691,9 @@ select {
 .topbar :deep(.expandable.open) {
   display: block;
   position: absolute;
-  top: calc(100% + 98px);
-  right: -64px;
-  width: 236px;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 280px;
   padding: 12px 14px;
   border-radius: 18px;
   background: var(--glass-bg-strong);

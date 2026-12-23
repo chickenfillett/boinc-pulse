@@ -8,12 +8,10 @@ defineProps<{
 
 const emit = defineEmits<{ (e: "select", value: number): void }>();
 
-type IconName = "bolt" | "clock" | "stop";
-
-const modes: ReadonlyArray<{ value: number; icon: IconName; tooltipKey: string }> = [
-  { value: RUN_MODE.ALWAYS, icon: "bolt", tooltipKey: "activity.alwaysTooltip" },
-  { value: RUN_MODE.AUTO, icon: "clock", tooltipKey: "activity.autoTooltip" },
-  { value: RUN_MODE.NEVER, icon: "stop", tooltipKey: "activity.suspendTooltip" },
+const modes: ReadonlyArray<{ value: number; labelKey: string; tooltipKey: string }> = [
+  { value: RUN_MODE.ALWAYS, labelKey: "activity.alwaysLabel", tooltipKey: "activity.alwaysTooltip" },
+  { value: RUN_MODE.AUTO, labelKey: "activity.autoLabel", tooltipKey: "activity.autoTooltip" },
+  { value: RUN_MODE.NEVER, labelKey: "activity.suspendLabel", tooltipKey: "activity.suspendTooltip" },
 ];
 
 function onClick(current: number | null, target: number) {
@@ -36,23 +34,7 @@ function onClick(current: number | null, target: number) {
       :data-mode="m.value"
       @click="onClick(current, m.value)"
     >
-      <svg v-if="m.icon === 'bolt'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path
-          fill-rule="evenodd"
-          d="M11.983 1.907a.75.75 0 0 0-1.292-.657l-8.5 9.5A.75.75 0 0 0 2.75 12h6.572l-1.305 6.093a.75.75 0 0 0 1.292.657l8.5-9.5A.75.75 0 0 0 17.25 8h-6.572l1.305-6.093z"
-          clip-rule="evenodd"
-        />
-      </svg>
-      <svg v-else-if="m.icon === 'clock'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path
-          fill-rule="evenodd"
-          d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm.75-13a.75.75 0 0 0-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 0 0 0-1.5h-3.25V5z"
-          clip-rule="evenodd"
-        />
-      </svg>
-      <svg v-else viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <rect x="5" y="5" width="10" height="10" rx="1.5" />
-      </svg>
+      <span class="segment-label">{{ $t(m.labelKey) }}</span>
     </button>
   </div>
 </template>
@@ -74,8 +56,12 @@ function onClick(current: number | null, target: number) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 0;
+  padding: 3px 5px;
   background: transparent;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
   border: none;
   border-radius: 999px;
   color: var(--color-text-tertiary);
@@ -103,8 +89,7 @@ function onClick(current: number | null, target: number) {
   outline-offset: 1px;
 }
 
-.segment svg {
-  width: 12px;
-  height: 12px;
+.segment-label {
+  pointer-events: none;
 }
 </style>
