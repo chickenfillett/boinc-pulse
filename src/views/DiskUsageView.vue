@@ -62,26 +62,88 @@ function shadeColor(hex: string, amount: number): string {
   return `#${mix((n >> 16) & 255)}${mix((n >> 8) & 255)}${mix(n & 255)}`;
 }
 
-/**
- * Rounded arc along the ring's centreline. Strokes are rendered with
- * stroke-linecap="round" so every segment gets soft, rounded ends and no
- * hard separator borders.
- */
-function arcPath(
+const RING_INNER_RADIUS = 67;
+const RING_OUTER_RADIUS = 105;
+// A small corner radius keeps segments looking like rounded rectangular arcs,
+// rather than turning small slices into capsule-like "sausages".
+const RING_CORNER_RADIUS = 4.5;
+
+function polarPoint(
   cx: number,
   cy: number,
   radius: number,
+  angle: number,
+): [number, number] {
+  return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+}
+
+function point([x, y]: [number, number]): string {
+  return `${x.toFixed(2)} ${y.toFixed(2)}`;
+}
+
+/** Filled annular sector with softly rounded corners of a fixed small radius. */
+function roundedSectorPath(
+  cx: number,
+  cy: number,
+  innerRadius: number,
+  outerRadius: number,
   startAngle: number,
-  endAngle: number,
+  sweep: number,
+  cornerRadius: number,
 ): string {
-  const sweep = Math.min(Math.max(endAngle - startAngle, 0.001), Math.PI * 2 - 0.001);
-  const end = startAngle + sweep;
-  const largeArc = sweep > Math.PI ? 1 : 0;
-  const x1 = cx + radius * Math.cos(startAngle);
-  const y1 = cy + radius * Math.sin(startAngle);
-  const x2 = cx + radius * Math.cos(end);
-  const y2 = cy + radius * Math.sin(end);
-  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  const endAngle = startAngle + sweep;
+  const thickness = outerRadius - innerRadius;
+  // Tangent distance for each corner; clamp so tiny slices stay valid and keep
+  // a small rounded-rectangle end instead of collapsing into a semicircle.
+  const t = Math.max(
+    0.01,
+    Math.min(
+      cornerRadius,
+      thickness * 0.45,
+      outerRadius * sweep * 0.4,
+      innerRadius * sweep * 0.4,
+    ),
+  );
+
+  const outerSweep = Math.max(sweep - (2 * t) / outerRadius, 0.0001);
+  const innerSweep = Math.max(sweep - (2 * t) / innerRadius, 0.0001);
+  const outerLarge = outerSweep > Math.PI ? 1 : 0;
+  const innerLarge = innerSweep > Math.PI ? 1 : 0;
+
+  const outerStart = polarPoint(cx, cy, outerRadius, startAngle + t / outerRadius);
+  const outerEnd = polarPoint(cx, cy, outerRadius, endAngle - t / outerRadius);
+  const innerEnd = polarPoint(cx, cy, innerRadius, endAngle - t / innerRadius);
+  const innerStart = polarPoint(cx, cy, innerRadius, startAngle + t / innerRadius);
+  const outerCornerStart = polarPoint(cx, cy, outerRadius, startAngle);
+  const outerCornerEnd = polarPoint(cx, cy, outerRadius, endAngle);
+  const innerCornerStart = polarPoint(cx, cy, innerRadius, startAngle);
+  const radialInnerStart = polarPoint(cx, cy, innerRadius + t, startAngle);
+  const radialOuterStart = polarPoint(cx, cy, outerRadius - t, startAngle);
+
+  return [
+    `M ${point(outerStart)}`,
+    `A ${outerRadius} ${outerRadius} 0 ${outerLarge} 1 ${point(outerEnd)}`,
+    `Q ${point(outerCornerEnd)} ${point(innerEnd)}`,
+    `A ${innerRadius} ${innerRadius} 0 ${innerLarge} 0 ${point(innerStart)}`,
+    `Q ${point(innerCornerStart)} ${point(radialInnerStart)}`,
+    `L ${point(radialOuterStart)}`,
+    `Q ${point(outerCornerStart)} ${point(outerStart)}`,
+    "Z",
+  ].join(" ");
+}
+
+/** Single-project full ring rendered as a filled even-odd annulus. */
+function fullRingPath(cx: number, cy: number, innerRadius: number, outerRadius: number): string {
+  return [
+    `M ${cx} ${cy - outerRadius}`,
+    `A ${outerRadius} ${outerRadius} 0 1 1 ${cx} ${cy + outerRadius}`,
+    `A ${outerRadius} ${outerRadius} 0 1 1 ${cx} ${cy - outerRadius}`,
+    "Z",
+    `M ${cx} ${cy - innerRadius}`,
+    `A ${innerRadius} ${innerRadius} 0 1 0 ${cx} ${cy + innerRadius}`,
+    `A ${innerRadius} ${innerRadius} 0 1 0 ${cx} ${cy - innerRadius}`,
+    "Z",
+  ].join(" ");
 }
 
 const totalProjectUsage = computed(() => {
@@ -103,11 +165,8 @@ const boincPieSegments = computed(() => {
 const boincDoughnutPaths = computed(() => {
   const cx = 120;
   const cy = 120;
-  const radius = 86;
   const segments = boincPieSegments.value.filter((seg) => seg.fraction > 0);
   const single = segments.length === 1;
-  // A small angular gap lets the frosted card show through between arcs.
-  const gap = segments.length > 1 ? 0.06 : 0;
   const paths: {
     d: string;
     color: string;
@@ -119,15 +178,23 @@ const boincDoughnutPaths = computed(() => {
   let currentAngle = -Math.PI / 2;
   for (const seg of segments) {
     const sweepAngle = seg.fraction * Math.PI * 2;
+    // Adaptive gap: normal segments keep the airy separation, while very small
+    // slices keep most of their arc instead of being swallowed by the gap.
+    const gap = single ? 0 : Math.min(0.06, sweepAngle * 0.18);
     const start = currentAngle + gap / 2;
-    const end = single
-      ? currentAngle + Math.PI * 2
-      : currentAngle + sweepAngle - gap / 2;
+    const sweep = Math.max(sweepAngle - gap, 0.001);
     paths.push({
       d: single
-        ? // Closed ring for a single project: no round-cap seam at the top.
-          `M ${cx} ${cy - radius} A ${radius} ${radius} 0 1 1 ${cx} ${cy + radius} A ${radius} ${radius} 0 1 1 ${cx} ${cy - radius}`
-        : arcPath(cx, cy, radius, start, Math.max(end, start + 0.02)),
+        ? fullRingPath(cx, cy, RING_INNER_RADIUS, RING_OUTER_RADIUS)
+        : roundedSectorPath(
+            cx,
+            cy,
+            RING_INNER_RADIUS,
+            RING_OUTER_RADIUS,
+            start,
+            sweep,
+            RING_CORNER_RADIUS,
+          ),
       color: seg.color,
       light: shadeColor(seg.color, 0.32),
       dark: shadeColor(seg.color, -0.3),
@@ -213,8 +280,8 @@ onUnmounted(() => {
                 :key="i"
                 :d="seg.d"
                 class="doughnut-segment"
-                :class="{ full: boincDoughnutPaths.length === 1 }"
-                :stroke="`url(#disk-seg-${i})`"
+                fill-rule="evenodd"
+                :fill="`url(#disk-seg-${i})`"
               >
                 <title>{{ seg.label }}</title>
               </path>
@@ -318,14 +385,8 @@ onUnmounted(() => {
 }
 
 .doughnut-segment {
-  fill: none;
-  stroke-width: 38;
-  stroke-linecap: round;
+  stroke: none;
   transition: opacity 0.2s ease;
-}
-
-.doughnut-segment.full {
-  stroke-linecap: butt;
 }
 
 .doughnut-segment:hover {
