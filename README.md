@@ -1,3 +1,5 @@
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 <p align="center">
   <img src="docs/icon.png" alt="BOINC Pulse" width="128" height="128" />
 </p>
@@ -5,73 +7,73 @@
 <h1 align="center">BOINC Pulse</h1>
 
 <p align="center">
-  一块会呼吸的分布式算力概览台。<br>
-  BOINC Pulse 是面向 BOINC 志愿计算的现代化桌面仪表盘：磨砂玻璃质感、单屏看清运行状态，基于 Tauri 2 + Vue 3 构建。
+  A calmer, clearer dashboard for BOINC volunteer computing.<br>
+  BOINC Pulse is a modern frosted-glass desktop dashboard for BOINC: see what your machine is working on at a glance. Built with Tauri 2 + Vue 3.
 </p>
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="BOINC Pulse 截图" width="820" />
+  <img src="docs/screenshot-en.png" alt="BOINC Pulse screenshot" width="820" />
 </p>
 
-## 功能
+## Features
 
-- **概览台**：当前任务大卡（进度、ETA、已用时间）、CPU / GPU 双环仪表、本机健康、总积分 / 本机积分 / 日均积分 / 完成任务四张指标卡、项目积分占比环图、近 30 天积分趋势与最近通知，一屏尽览。
-- **任务 / 项目**：宽屏表格 + 窄屏卡片列表自适应，支持排序、筛选、暂停 / 恢复 / 终止、任务属性查看。
-- **统计**：按项目查看每日新增积分与近期日均积分（面积渐变折线图）。
-- **通知 / 事件日志**：通知正文经过 DOMPurify 清洗后安全渲染；事件日志支持筛选与复制。
-- **磁盘 / 主机 / 传输**：磁盘配额与各项目占用、主机硬件与 Coprocessor 信息、上传下载队列管理。
-- **运行控制**：全速 / 节能 / 暂停（CPU、GPU、网络分别可控），托盘常驻，关闭到托盘。
-- **偏好设置**：计算时段、CPU / 内存 / 磁盘限制、网络与代理、管理器选项，支持查看每项设置的来源（当前值 / 覆盖文件 / 默认值）。
-- **自动更新**：从本仓库的 GitHub Releases 检查并安装更新（不再指向任何上游仓库）。
+- **Overview**: a single aggregate progress bar with one compact row per parallel task, four headline numbers (total credit, host credit, recent daily average, tasks completed), project credit share, and 30-day credit trend — all on one screen.
+- **Tasks & Projects**: responsive tables for wide and narrow windows with sorting and filtering, task suspend/resume/abort, project attach wizard (login or create account), account manager support, project update/reset/detach, property dialogs, and structured error messages with a clear cause and next step.
+- **Statistics**: per-project daily gained credit and recent daily average charts with selectable time ranges.
+- **Notices & Event Log**: notice bodies are sanitized with DOMPurify before rendering; event log supports filtering and copying.
+- **Disk Usage / Host Info / Transfers**: disk quota and per-project usage with a rounded frosted-glass ring chart, host hardware and coprocessor information, and upload/download queue management.
+- **Run Control**: full speed / power saving / pause, with CPU, GPU, and network activity controllable separately; stays in the system tray and can close to tray.
+- **Preferences**: computing schedule, CPU / memory / disk limits, network and proxy, manager options, and exclusive apps; inspect the source of each setting (current value / override file / default).
+- **Automatic Updates**: checks for and installs updates from this repository's GitHub Releases.
 
-## 安装
+## Installation
 
-需要本机已安装 [BOINC](https://boinc.berkeley.edu/download.php) 客户端（BOINC Pulse 只是它的图形界面）。
+Requires an installed [BOINC](https://boinc.berkeley.edu/download.php) client (BOINC Pulse is its graphical interface).
 
-到 [Releases](https://github.com/chickenfillett/boinc-pulse/releases) 下载对应平台安装包：
+Download the installer for your platform from [Releases](https://github.com/chickenfillett/boinc-pulse/releases):
 
-| 平台 | 安装包 |
+| Platform | Installer |
 |---|---|
-| macOS（Apple Silicon / Intel） | `BOINC-Pulse_macOS_ARM64.dmg` / `BOINC-Pulse_macOS_x86_64.dmg` |
-| Windows（x86_64 / ARM64） | `BOINC-Pulse_Windows_x86_64.exe` / `BOINC-Pulse_Windows_ARM64.exe` |
-| Linux（x86_64 / ARM64） | `BOINC-Pulse_Linux_x86_64.AppImage` / `BOINC-Pulse_Linux_ARM64.AppImage` |
+| macOS (Apple Silicon / Intel) | `BOINC-Pulse_macOS_ARM64.dmg` / `BOINC-Pulse_macOS_x86_64.dmg` |
+| Windows (x86_64 / ARM64) | `BOINC-Pulse_Windows_x86_64.exe` / `BOINC-Pulse_Windows_ARM64.exe` |
+| Linux (x86_64 / ARM64) | `BOINC-Pulse_Linux_x86_64.AppImage` / `BOINC-Pulse_Linux_ARM64.AppImage` |
 
-> **macOS 首次打开**：应用未做 Apple Developer ID 公证，首次启动会被 Gatekeeper 拦截。请在「系统设置 → 隐私与安全性」底部点击「仍要打开」，之后即可正常双击启动。
+> **First launch on macOS**: the app is not notarized with an Apple Developer ID, so Gatekeeper will block it the first time. Go to System Settings → Privacy & Security, click "Open Anyway" at the bottom, and the app can then be launched normally by double-clicking.
 
-## 从源码构建
+## Build from Source
 
-前置：Node.js 22+、pnpm 11+、Rust stable（以及各平台 Tauri 的系统依赖，见 [Tauri 文档](https://v2.tauri.app/start/prerequisites/)）。
+Prerequisites: Node.js 22+, pnpm 11+, Rust stable (plus the Tauri system dependencies for your platform — see the [Tauri docs](https://v2.tauri.app/start/prerequisites/)).
 
 ```bash
-pnpm install          # 安装前端依赖
-pnpm dev              # 仅前端（浏览器模式自带 IPC mock，便于调 UI）
-pnpm tauri dev        # 完整桌面应用（需要 Rust）
-pnpm build            # vue-tsc 类型检查 + vite 生产构建
-pnpm test             # vitest 单元测试
+pnpm install          # install frontend dependencies
+pnpm dev              # frontend only (browser mode ships with an IPC mock for UI work)
+pnpm tauri dev        # full desktop app (requires Rust)
+pnpm build            # vue-tsc type check + vite production build
+pnpm test             # vitest unit tests
 pnpm lint             # oxlint
-pnpm check:upstream   # 确认仓库内没有上游残留标识
-pnpm tauri build      # 打安装包
+pnpm check:upstream   # verify no upstream identity leftovers remain
+pnpm tauri build      # build installers
 ```
 
-## 配置
+## Configuration
 
-- **BOINC 数据目录**：默认使用各平台标准路径，可在「设置 → 管理器」或连接页中修改。
-- **远程主机**：在连接页或左下角状态胶囊中切换到远程 BOINC 主机（支持自定义端口与 RPC 密码）。
-- **界面**：只有一套深色冷调玻璃主题，跟随系统 `prefers-reduced-motion` / `prefers-reduced-transparency` 自动降级。
+- **BOINC data directory**: uses each platform's standard path by default; change it in Settings → Manager or on the Connect page.
+- **Remote host**: switch to a remote BOINC host from the Connect page or the status pill; custom ports and RPC passwords are supported.
+- **Interface**: a single smoked-glass dark theme that automatically degrades for `prefers-reduced-motion` and `prefers-reduced-transparency`.
 
-## 目录速览
+## Project Layout
 
 ```
-src/views/        各页面（OverviewView 为概览台）
-src/components/   通用组件与全部弹窗
-src/styles/       tokens.css —— 颜色、玻璃材质、排版 token 的唯一来源
-src-tauri/        Rust 后端（RPC、托盘、更新器）
+src/views/        Pages (OverviewView is the main dashboard)
+src/components/   Shared components and dialogs
+src/styles/       tokens.css — the single source for color, glass, and typography tokens
+src-tauri/        Rust backend (RPC, tray, updater)
 ```
 
-## 致谢
+## Acknowledgements
 
-BOINC Pulse 是 [Aufar Zakiev](https://github.com/AufarZakiev) 的 [Fresco](https://github.com/AufarZakiev/Fresco)（MIT 许可）的衍生作品：沿用了其 Tauri 工程骨架、BOINC RPC 层与测试体系，界面与身份层已整体重做。
+BOINC Pulse is a derivative of [Fresco](https://github.com/AufarZakiev/Fresco) by [Aufar Zakiev](https://github.com/AufarZakiev) (MIT License). It reuses Fresco's Tauri project skeleton, BOINC RPC layer, and test setup; the identity layer and interface have been rebuilt from scratch.
 
-## 许可
+## License
 
 [MIT](LICENSE)
