@@ -42,38 +42,46 @@ function projectName(url: string): string {
   return canonicalProjectName(url, projectNameByUrl.value.get(url) ?? url);
 }
 
+/** Mix a #rrggbb colour toward white (amount > 0) or black (amount < 0). */
+function shadeColor(hex: string, amount: number): string {
+  const value = hex.replace("#", "");
+  const base =
+    value.length === 3
+      ? value
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : value;
+  const n = Number.parseInt(base, 16);
+  const target = amount > 0 ? 255 : 0;
+  const t = Math.min(1, Math.abs(amount));
+  const mix = (channel: number) =>
+    Math.round(channel + (target - channel) * t)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${mix((n >> 16) & 255)}${mix((n >> 8) & 255)}${mix(n & 255)}`;
+}
+
 /**
- * Generate SVG arc path for a doughnut segment.
+ * Rounded arc along the ring's centreline. Strokes are rendered with
+ * stroke-linecap="round" so every segment gets soft, rounded ends and no
+ * hard separator borders.
  */
-function doughnutPath(
+function arcPath(
   cx: number,
   cy: number,
-  outerR: number,
-  innerR: number,
+  radius: number,
   startAngle: number,
   endAngle: number,
 ): string {
-  // Clamp the arc to avoid full-circle issues
-  const angle = Math.min(endAngle - startAngle, Math.PI * 2 - 0.001);
-  const end = startAngle + angle;
-  const largeArc = angle > Math.PI ? 1 : 0;
-
-  const x1 = cx + outerR * Math.cos(startAngle);
-  const y1 = cy + outerR * Math.sin(startAngle);
-  const x2 = cx + outerR * Math.cos(end);
-  const y2 = cy + outerR * Math.sin(end);
-  const x3 = cx + innerR * Math.cos(end);
-  const y3 = cy + innerR * Math.sin(end);
-  const x4 = cx + innerR * Math.cos(startAngle);
-  const y4 = cy + innerR * Math.sin(startAngle);
-
-  return [
-    `M ${x1} ${y1}`,
-    `A ${outerR} ${outerR} 0 ${largeArc} 1 ${x2} ${y2}`,
-    `L ${x3} ${y3}`,
-    `A ${innerR} ${innerR} 0 ${largeArc} 0 ${x4} ${y4}`,
-    "Z",
-  ].join(" ");
+  const sweep = Math.min(Math.max(endAngle - startAngle, 0.001), Math.PI * 2 - 0.001);
+  const end = startAngle + sweep;
+  const largeArc = sweep > Math.PI ? 1 : 0;
+  const x1 = cx + radius * Math.cos(startAngle);
+  const y1 = cy + radius * Math.sin(startAngle);
+  const x2 = cx + radius * Math.cos(end);
+  const y2 = cy + radius * Math.sin(end);
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
 }
 
 const totalProjectUsage = computed(() => {
@@ -95,25 +103,34 @@ const boincPieSegments = computed(() => {
 const boincDoughnutPaths = computed(() => {
   const cx = 120;
   const cy = 120;
-  const outerR = 110;
-  const innerR = 70;
-  const paths: { d: string; color: string; label: string }[] = [];
+  const radius = 86;
+  const segments = boincPieSegments.value.filter((seg) => seg.fraction > 0);
+  const single = segments.length === 1;
+  // A small angular gap lets the frosted card show through between arcs.
+  const gap = segments.length > 1 ? 0.06 : 0;
+  const paths: {
+    d: string;
+    color: string;
+    light: string;
+    dark: string;
+    label: string;
+  }[] = [];
 
   let currentAngle = -Math.PI / 2;
-
-  for (const seg of boincPieSegments.value) {
-    if (seg.fraction <= 0) continue;
+  for (const seg of segments) {
     const sweepAngle = seg.fraction * Math.PI * 2;
+    const start = currentAngle + gap / 2;
+    const end = single
+      ? currentAngle + Math.PI * 2
+      : currentAngle + sweepAngle - gap / 2;
     paths.push({
-      d: doughnutPath(
-        cx,
-        cy,
-        outerR,
-        innerR,
-        currentAngle,
-        currentAngle + sweepAngle,
-      ),
+      d: single
+        ? // Closed ring for a single project: no round-cap seam at the top.
+          `M ${cx} ${cy - radius} A ${radius} ${radius} 0 1 1 ${cx} ${cy + radius} A ${radius} ${radius} 0 1 1 ${cx} ${cy - radius}`
+        : arcPath(cx, cy, radius, start, Math.max(end, start + 0.02)),
       color: seg.color,
+      light: shadeColor(seg.color, 0.32),
+      dark: shadeColor(seg.color, -0.3),
       label: `${seg.label}: ${formatBytes(seg.value)}`,
     });
     currentAngle += sweepAngle;
@@ -161,13 +178,43 @@ onUnmounted(() => {
               viewBox="0 0 240 240"
               class="doughnut-svg"
             >
+              <defs>
+                <linearGradient
+                  v-for="(seg, i) in boincDoughnutPaths"
+                  :id="`disk-seg-${i}`"
+                  :key="`grad-${i}`"
+                  x1="0%"
+                  y1="0%"
+                  x2="82%"
+                  y2="100%"
+                >
+                  <stop offset="0%" :stop-color="seg.light" />
+                  <stop offset="52%" :stop-color="seg.color" />
+                  <stop offset="100%" :stop-color="seg.dark" />
+                </linearGradient>
+                <radialGradient id="disk-center-glass" cx="50%" cy="38%" r="70%">
+                  <stop offset="0%" stop-color="rgba(255,255,255,0.11)" />
+                  <stop offset="70%" stop-color="rgba(255,255,255,0.035)" />
+                  <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+                </radialGradient>
+              </defs>
+              <!-- Soft frosted track behind the rounded arcs. -->
+              <circle
+                cx="120"
+                cy="120"
+                r="86"
+                fill="none"
+                stroke="rgba(255,255,255,0.065)"
+                stroke-width="38"
+              />
+              <circle cx="120" cy="120" r="60" fill="url(#disk-center-glass)" />
               <path
                 v-for="(seg, i) in boincDoughnutPaths"
                 :key="i"
                 :d="seg.d"
-                :fill="seg.color"
-                stroke="var(--color-bg)"
-                stroke-width="2"
+                class="doughnut-segment"
+                :class="{ full: boincDoughnutPaths.length === 1 }"
+                :stroke="`url(#disk-seg-${i})`"
               >
                 <title>{{ seg.label }}</title>
               </path>
@@ -266,6 +313,23 @@ onUnmounted(() => {
   max-width: 220px;
   width: 100%;
   height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.32));
+}
+
+.doughnut-segment {
+  fill: none;
+  stroke-width: 38;
+  stroke-linecap: round;
+  transition: opacity 0.2s ease;
+}
+
+.doughnut-segment.full {
+  stroke-linecap: butt;
+}
+
+.doughnut-segment:hover {
+  opacity: 0.88;
 }
 
 .center-label {
@@ -296,11 +360,12 @@ onUnmounted(() => {
 }
 
 .legend-swatch {
-  width: 12px;
-  height: 3px;
-  border-radius: 2px;
+  width: 14px;
+  height: 5px;
+  border-radius: 999px;
   flex-shrink: 0;
   background: currentColor;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .legend-label {
