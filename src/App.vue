@@ -1645,9 +1645,14 @@ select {
   letter-spacing: 0.04em;
 }
 
+.topbar :deep(.run-mode) {
+  flex: none;
+  gap: 6px;
+}
+
 .topbar :deep(.segmented) {
   flex: none;
-  width: 162px;
+  width: 112px;
   height: 30px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.055);
@@ -1661,6 +1666,11 @@ select {
   border-radius: 999px;
   padding: 0 6px;
   transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.topbar :deep(.pause-toggle) {
+  width: 30px;
+  height: 30px;
 }
 
 .topbar :deep(.segment:hover:not(.active)) {

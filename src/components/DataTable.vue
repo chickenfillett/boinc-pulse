@@ -348,14 +348,13 @@ function ariaSort(header: Header<T, unknown>): "ascending" | "descending" | "non
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 8px 8px;
+  padding: 0 0 8px;
   border-radius: 22px;
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
-  scrollbar-gutter: stable;
 }
 
 .data-table {
@@ -385,10 +384,10 @@ function ariaSort(header: Header<T, unknown>): "ascending" | "descending" | "non
   z-index: 2;
 }
 .data-table th:first-child {
-  border-top-left-radius: 14px;
+  border-top-left-radius: 21px;
 }
 .data-table th:last-child {
-  border-top-right-radius: 14px;
+  border-top-right-radius: 21px;
 }
 
 .data-table th.reorderable {
@@ -527,6 +526,12 @@ tbody .col-checkbox {
   }
   .data-table th {
     padding: 11px 9px 9px;
+  }
+  .data-table th:first-child {
+    border-top-left-radius: 17px;
+  }
+  .data-table th:last-child {
+    border-top-right-radius: 17px;
   }
   .data-table td {
     padding: 9px 9px;

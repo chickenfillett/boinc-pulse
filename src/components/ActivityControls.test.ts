@@ -47,15 +47,16 @@ describe("ActivityControls", () => {
     localStorage.clear();
   });
 
-  it("renders master row plus three per-resource rows (collapsed in DOM)", () => {
+  it("renders master row plus three per-resource rows with a separate pause toggle", () => {
     const wrapper = mount(ActivityControls);
     const groups = wrapper.findAll("[role='radiogroup']");
     // master + cpu + gpu + net
     expect(groups).toHaveLength(4);
     groups.forEach((g) => {
-      expect(g.findAll("[role='radio']")).toHaveLength(3);
+      expect(g.findAll("[role='radio']")).toHaveLength(2);
       expect(g.attributes("aria-label")).toBeTruthy();
     });
+    expect(wrapper.findAll("[data-testid='pause-toggle']")).toHaveLength(4);
   });
 
   it("master highlights the shared mode when all three resources match", () => {
@@ -93,8 +94,9 @@ describe("ActivityControls", () => {
 
     const wrapper = mount(ActivityControls);
     mockInvoke.mockClear();
-    const master = wrapper.findAll("[role='radiogroup']")[0];
-    await master.find(`[data-mode='${RUN_MODE.NEVER}']`).trigger("click");
+    const masterPause = wrapper.findAll("[data-testid='pause-toggle']")[0];
+    expect(masterPause.attributes("data-mode")).toBe(String(RUN_MODE.NEVER));
+    await masterPause.trigger("click");
 
     expect(mockInvoke).toHaveBeenCalledWith("set_run_mode", {
       mode: RUN_MODE.NEVER,
@@ -106,6 +108,36 @@ describe("ActivityControls", () => {
     });
     expect(mockInvoke).toHaveBeenCalledWith("set_network_mode", {
       mode: RUN_MODE.NEVER,
+      duration: 0,
+    });
+  });
+
+  it("pause toggle resumes to Auto when all resources are suspended", async () => {
+    mockInvoke.mockImplementation(mockInvokeHandler as never);
+    const store = useClientStore();
+    store.status = {
+      ...store.status,
+      task_mode_perm: RUN_MODE.NEVER,
+      gpu_mode_perm: RUN_MODE.NEVER,
+      network_mode_perm: RUN_MODE.NEVER,
+    };
+
+    const wrapper = mount(ActivityControls);
+    mockInvoke.mockClear();
+    const masterPause = wrapper.findAll("[data-testid='pause-toggle']")[0];
+    expect(masterPause.attributes("aria-pressed")).toBe("true");
+    await masterPause.trigger("click");
+
+    expect(mockInvoke).toHaveBeenCalledWith("set_run_mode", {
+      mode: RUN_MODE.AUTO,
+      duration: 0,
+    });
+    expect(mockInvoke).toHaveBeenCalledWith("set_gpu_mode", {
+      mode: RUN_MODE.AUTO,
+      duration: 0,
+    });
+    expect(mockInvoke).toHaveBeenCalledWith("set_network_mode", {
+      mode: RUN_MODE.AUTO,
       duration: 0,
     });
   });
@@ -139,8 +171,8 @@ describe("ActivityControls", () => {
 
     const wrapper = mount(ActivityControls);
     mockInvoke.mockClear();
-    const cpu = wrapper.findAll("[role='radiogroup']")[1];
-    await cpu.find(`[data-mode='${RUN_MODE.NEVER}']`).trigger("click");
+    const cpuPause = wrapper.findAll("[data-testid='pause-toggle']")[1];
+    await cpuPause.trigger("click");
 
     expect(mockInvoke).toHaveBeenCalledWith("set_run_mode", {
       mode: RUN_MODE.NEVER,

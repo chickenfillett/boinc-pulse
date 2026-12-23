@@ -462,6 +462,7 @@
     "suspendLabel": "一時停止",
     "autoTooltip": "Auto — follow computing preferences",
     "suspendTooltip": "Suspend",
+    "resumeTooltip": "Resume — return to automatic mode",
     "all": "All",
     "allModeLabel": "All resources mode",
     "expand": "Show individual controls",
