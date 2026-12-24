@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useStatisticsStore } from "../stores/statistics";
 import { useProjectsStore } from "../stores/projects";
+import { useHistoryStore } from "../stores/history";
 import type { DailyStats } from "../types/boinc";
 import PageHeader from "../components/PageHeader.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -11,10 +12,12 @@ import { onKeyStroke } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import { SERIES_COLORS, CHART_PALETTE } from "../constants/chartColors";
 import { canonicalProjectName } from "../utils/projectInfo";
+import { formatCreditParts } from "../utils/format";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = useStatisticsStore();
 const projectsStore = useProjectsStore();
+const historyStore = useHistoryStore();
 
 /** 两种视图：单项目 / 全部项目合并。 */
 type ViewMode = "single" | "all";
@@ -78,8 +81,50 @@ function projectLabel(masterUrl: string): string {
   return canonicalProjectName(masterUrl, project?.project_name || masterUrl);
 }
 
+function localDayToUnix(day: string): number {
+  const [y, m, d] = day.split("-").map(Number);
+  if (!y || !m || !d) return 0;
+  return new Date(y, m - 1, d).getTime() / 1000;
+}
+
+/**
+ * Local SQLite history, reshaped into the same DailyStats structure BOINC's
+ * server-side statistics use. It takes over once there are 2+ recorded days;
+ * until then the existing server statistics remain the fallback.
+ */
+const localProjectStats = computed(() =>
+  historyStore.projects
+    .filter((p) => p.daily.length > 0)
+    .map((p) => ({
+      master_url: p.project_url,
+      daily_statistics: p.daily
+        .map((d) => ({
+          day: localDayToUnix(d.day),
+          user_total_credit: d.total_credit_end,
+          user_expavg_credit: d.user_expavg_credit,
+          host_total_credit: d.host_credit_end,
+          host_expavg_credit: d.host_expavg_credit,
+        }))
+        .filter((d) => d.day > 0)
+        .sort((a, b) => a.day - b.day),
+    }))
+    .filter((p) => p.daily_statistics.length > 0),
+);
+
+const localDayCount = computed(
+  () => new Set((historyStore.overview?.days ?? []).map((d) => d.day)).size,
+);
+
+const usingLocalHistory = computed(
+  () => localDayCount.value >= 2 && localProjectStats.value.length > 0,
+);
+
+const sourceStats = computed(() =>
+  usingLocalHistory.value ? localProjectStats.value : store.projectStats,
+);
+
 const projectOptions = computed(() =>
-  store.projectStats
+  sourceStats.value
     .filter((p) => hasRecentActivity(p.daily_statistics))
     .map((p) => ({
       value: p.master_url,
@@ -91,14 +136,14 @@ const activeProject = computed(() => {
   if (!selectedProjectUrl.value && projectOptions.value.length > 0) {
     selectedProjectUrl.value = projectOptions.value[0].value;
   }
-  return store.projectStats.find(
+  return sourceStats.value.find(
     (p) => p.master_url === selectedProjectUrl.value,
   );
 });
 
 function mergeAllProjects(): DailyStats[] {
   const dayMap = new Map<number, DailyStats>();
-  for (const project of store.projectStats) {
+  for (const project of sourceStats.value) {
     for (const ds of project.daily_statistics) {
       const existing = dayMap.get(ds.day);
       if (existing) {
@@ -115,7 +160,7 @@ function mergeAllProjects(): DailyStats[] {
 }
 
 const chartData = computed(() => {
-  if (store.projectStats.length === 0) return null;
+  if (sourceStats.value.length === 0) return null;
 
   if (viewMode.value === "single") {
     if (!activeProject.value) return null;
@@ -129,7 +174,7 @@ const chartData = computed(() => {
 /** 全部模式下参与合并的项目及其配色，用于图例展示。 */
 const projectLegend = computed(() => {
   if (viewMode.value !== "all") return [];
-  return store.projectStats
+  return sourceStats.value
     .filter((p) => p.daily_statistics.length > 0)
     .map((p, index) => ({
       label: projectLabel(p.master_url),
@@ -147,6 +192,7 @@ const rangeInsufficient = computed(() => {
 
 onMounted(() => {
   store.fetchStatistics();
+  void historyStore.fetchAll(0);
 });
 
 onUnmounted(() => {
@@ -189,6 +235,45 @@ onKeyStroke("h", (e) => {
   <div class="statistics-view">
     <PageHeader />
 
+    <section
+      v-if="historyStore.overview && historyStore.overview.total_days > 0"
+      class="history-summary glass"
+    >
+      <header class="history-summary-head">
+        <span class="history-summary-title">{{ $t("statistics.history.title") }}</span>
+        <span class="history-summary-meta">
+          <span v-if="usingLocalHistory" class="history-source-badge">{{
+            $t("statistics.history.sourceLocal")
+          }}</span>
+          {{ $t("statistics.history.days", { n: historyStore.overview.total_days }) }}
+        </span>
+      </header>
+      <div class="history-summary-grid">
+        <div class="history-stat">
+          <span>{{ $t("statistics.history.totalGained") }}</span>
+          <strong>
+            {{ formatCreditParts(historyStore.overview.total_gained, locale).value
+            }}<em>{{ formatCreditParts(historyStore.overview.total_gained, locale).unit }}</em>
+          </strong>
+        </div>
+        <div class="history-stat">
+          <span>{{ $t("statistics.history.avgDaily") }}</span>
+          <strong>
+            {{ formatCreditParts(historyStore.overview.avg_daily, locale).value
+            }}<em>{{ formatCreditParts(historyStore.overview.avg_daily, locale).unit }}</em>
+          </strong>
+        </div>
+        <div class="history-stat">
+          <span>{{ $t("statistics.history.completed") }}</span>
+          <strong>{{ historyStore.overview.tasks_completed }}</strong>
+        </div>
+        <div class="history-stat">
+          <span>{{ $t("statistics.history.failed") }}</span>
+          <strong>{{ historyStore.overview.tasks_failed }}</strong>
+        </div>
+      </div>
+    </section>
+
     <p v-if="store.error" class="error-text">{{ store.error }}</p>
 
     <div
@@ -199,7 +284,7 @@ onKeyStroke("h", (e) => {
     </div>
 
     <EmptyState
-      v-else-if="store.projectStats.length === 0 && !store.loading"
+      v-else-if="sourceStats.length === 0 && !store.loading && !historyStore.loading"
       icon="chart"
       :message="$t('statistics.empty')"
     />
@@ -311,6 +396,81 @@ onKeyStroke("h", (e) => {
   flex: 1;
   overflow: auto;
   padding: 0 var(--space-lg) var(--space-lg);
+}
+
+.history-summary {
+  margin-bottom: var(--space-md);
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+
+.history-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.history-summary-title {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.history-summary-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.history-source-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-secondary);
+}
+
+.history-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.history-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.history-stat span {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.history-stat strong {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-stat em {
+  margin-left: 2px;
+  font-style: normal;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 720px) {
+  .history-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .error-text {

@@ -5,6 +5,7 @@ import { useI18n } from "vue-i18n";
 import { SUPPORTED_LOCALES, loadLocale, resolveLocale } from "../i18n";
 import { usePreferencesStore } from "../stores/preferences";
 import { useManagerSettingsStore } from "../stores/managerSettings";
+import { useHistoryStore } from "../stores/history";
 import type { GlobalPreferences } from "../types/boinc";
 import PrefNumericInput from "./PrefNumericInput.vue";
 import PrefRangeInput from "./PrefRangeInput.vue";
@@ -45,6 +46,7 @@ watch(
       await nextTick();
       if (!props.open) return;
       activate();
+      void historyStore.fetchAll(0);
     } else {
       deactivate();
     }
@@ -54,7 +56,44 @@ watch(
 const { t, locale } = useI18n({ useScope: "global" });
 const store = usePreferencesStore();
 const managerStore = useManagerSettingsStore();
+const historyStore = useHistoryStore();
 const activeTab = ref<TabName>("computing");
+const historyBusy = ref(false);
+const historyMsg = ref("");
+const showClearHistoryConfirm = ref(false);
+
+function formatHistoryBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB";
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function exportHistoryCsv() {
+  historyBusy.value = true;
+  historyMsg.value = "";
+  try {
+    const path = await historyStore.exportCsv();
+    historyMsg.value = t("prefs.history.exported", { path });
+  } catch (e) {
+    historyMsg.value = String(e);
+  } finally {
+    historyBusy.value = false;
+  }
+}
+
+async function clearHistoryData() {
+  historyBusy.value = true;
+  historyMsg.value = "";
+  try {
+    await historyStore.clearLocal();
+    showClearHistoryConfirm.value = false;
+    historyMsg.value = t("prefs.history.cleared");
+  } catch (e) {
+    historyMsg.value = String(e);
+  } finally {
+    historyBusy.value = false;
+  }
+}
 
 function switchTab(name: TabName) {
   activeTab.value = name;
@@ -861,6 +900,68 @@ async function save() {
                   <span class="toggle-knob" />
                 </span>
               </label>
+
+              <div class="history-panel">
+                <div class="history-panel-head">
+                  <span class="manager-label">{{ $t("prefs.history.title") }}</span>
+                  <span v-if="historyStore.stats" class="history-size">
+                    {{ formatHistoryBytes(historyStore.stats.db_size_bytes) }}
+                  </span>
+                </div>
+                <p class="history-desc">{{ $t("prefs.history.desc") }}</p>
+                <p v-if="historyStore.stats" class="history-meta">
+                  {{
+                    $t("prefs.history.daysAndSamples", {
+                      days: historyStore.stats.total_days,
+                      samples: historyStore.stats.sample_count,
+                    })
+                  }}
+                </p>
+                <p
+                  v-if="historyStore.stats"
+                  class="history-path"
+                  :title="historyStore.stats.db_path"
+                >
+                  {{ historyStore.stats.db_path }}
+                </p>
+                <div class="history-actions">
+                  <button
+                    class="btn"
+                    :disabled="historyBusy"
+                    @click="exportHistoryCsv"
+                  >
+                    {{ $t("prefs.history.export") }}
+                  </button>
+                  <template v-if="showClearHistoryConfirm">
+                    <span class="history-confirm-text">{{
+                      $t("prefs.history.clearConfirm")
+                    }}</span>
+                    <button
+                      class="btn"
+                      :disabled="historyBusy"
+                      @click="showClearHistoryConfirm = false"
+                    >
+                      {{ $t("confirm.cancel") }}
+                    </button>
+                    <button
+                      class="btn btn-danger-fill"
+                      :disabled="historyBusy"
+                      @click="clearHistoryData"
+                    >
+                      {{ $t("prefs.history.clearConfirmBtn") }}
+                    </button>
+                  </template>
+                  <button
+                    v-else
+                    class="btn"
+                    :disabled="historyBusy"
+                    @click="showClearHistoryConfirm = true"
+                  >
+                    {{ $t("prefs.history.clear") }}
+                  </button>
+                </div>
+                <p v-if="historyMsg" class="history-msg">{{ historyMsg }}</p>
+              </div>
             </div>
           </div>
 
@@ -1426,5 +1527,66 @@ async function save() {
   .prefs-body {
     padding: 12px 14px 14px;
   }
+}
+
+.history-panel {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.history-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.history-size {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-desc {
+  margin: 4px 0 8px;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.history-meta {
+  margin: 0 0 4px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.history-path {
+  margin: 0 0 10px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.history-confirm-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.history-msg {
+  margin: 8px 0 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  word-break: break-all;
 }
 </style>

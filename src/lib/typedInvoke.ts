@@ -1,5 +1,11 @@
 import { invoke as rawInvoke } from "@tauri-apps/api/core";
 import type {
+  BenchmarkRecord,
+  HistoryOverview,
+  HistoryStats,
+  ProjectHistory,
+} from "../types/history";
+import type {
   TaskResult,
   Project,
   CcStatus,
@@ -115,6 +121,16 @@ interface CommandMap {
 
   // Host info
   get_host_info: { args: Record<string, never>; ret: HostInfo };
+  history_get_overview: { args: { days: number }; ret: HistoryOverview };
+  history_get_projects: { args: { days: number }; ret: ProjectHistory[] };
+  history_get_stats: { args: Record<string, never>; ret: HistoryStats };
+  history_export_csv: { args: Record<string, never>; ret: string };
+  history_clear: { args: Record<string, never>; ret: void };
+  benchmark_record: {
+    args: { ncpus: number; fpops: number; iops: number; calculated: number };
+    ret: BenchmarkRecord[];
+  };
+  benchmark_history: { args: Record<string, never>; ret: BenchmarkRecord[] };
 
   // Project attach
   get_all_projects_list: { args: Record<string, never>; ret: ProjectListEntry[] };

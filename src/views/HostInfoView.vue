@@ -1,7 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { getHostInfo } from "../composables/useRpc";
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import {
+  benchmarkHistory,
+  benchmarkRecord,
+  getHostInfo,
+  runBenchmarks,
+} from "../composables/useRpc";
 import type { Coproc, HostInfo } from "../types/boinc";
+import i18n from "../i18n";
+import type { BenchmarkRecord } from "../types/history";
 import PageHeader from "../components/PageHeader.vue";
 
 const hostInfo = ref<HostInfo | null>(null);
@@ -75,16 +82,181 @@ const budaRunner = computed(() => {
 
 const wslExpanded = ref(false);
 
+/* ── CPU benchmark ─────────────────────────────────────────────── */
+
+const benchmarks = ref<BenchmarkRecord[]>([]);
+const showBenchmarkConfirm = ref(false);
+const benchmarkRunning = ref(false);
+const benchmarkError = ref<string | null>(null);
+const benchmarkNoticeKey = ref("");
+let benchmarkTimer: ReturnType<typeof setInterval> | null = null;
+let benchmarkStartedAt = 0;
+let benchmarkBeforeCalculated = 0;
+const BENCHMARK_TIMEOUT_MS = 180_000;
+
+type DisplayBenchmark = Pick<
+  BenchmarkRecord,
+  | "measured_at"
+  | "p_ncpus"
+  | "fpops_per_core"
+  | "iops_per_core"
+  | "fpops_total"
+  | "iops_total"
+>;
+
+const benchmarkTarget = computed<DisplayBenchmark | null>(() => {
+  if (benchmarks.value.length > 0) return benchmarks.value[0];
+  const info = hostInfo.value;
+  if (info && info.p_calculated > 0 && info.p_fpops > 0) {
+    const ncpus = info.p_ncpus > 0 ? info.p_ncpus : 1;
+    return {
+      measured_at: Math.round(info.p_calculated),
+      p_ncpus: ncpus,
+      fpops_per_core: info.p_fpops,
+      iops_per_core: info.p_iops,
+      fpops_total: info.p_fpops * ncpus,
+      iops_total: info.p_iops * ncpus,
+    };
+  }
+  return null;
+});
+
+const previousBenchmark = computed<DisplayBenchmark | null>(() =>
+  benchmarks.value.length > 1 ? benchmarks.value[1] : null,
+);
+
+function percentChange(current: number, previous: number | undefined): number | null {
+  if (!previous || previous <= 0 || !Number.isFinite(current)) return null;
+  return ((current - previous) / previous) * 100;
+}
+
+const fpDelta = computed(() =>
+  benchmarkTarget.value && previousBenchmark.value
+    ? percentChange(
+        benchmarkTarget.value.fpops_per_core,
+        previousBenchmark.value.fpops_per_core,
+      )
+    : null,
+);
+
+const iopDelta = computed(() =>
+  benchmarkTarget.value && previousBenchmark.value
+    ? percentChange(
+        benchmarkTarget.value.iops_per_core,
+        previousBenchmark.value.iops_per_core,
+      )
+    : null,
+);
+
+function formatDelta(delta: number | null): string {
+  if (delta == null) return "";
+  const sign = delta > 0 ? "+" : "";
+  return `${sign}${delta.toFixed(1)}%`;
+}
+
+function formatBenchmarkTime(unixSeconds: number): string {
+  if (!Number.isFinite(unixSeconds) || unixSeconds <= 0) return "---";
+  try {
+    const current = String(
+      (i18n.global.locale as unknown as { value?: string }).value ?? "en",
+    ).replace("_", "-");
+    return new Intl.DateTimeFormat(current, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(unixSeconds * 1000));
+  } catch {
+    return new Date(unixSeconds * 1000).toLocaleString();
+  }
+}
+
+function stopBenchmarkTimer() {
+  if (benchmarkTimer !== null) {
+    clearInterval(benchmarkTimer);
+    benchmarkTimer = null;
+  }
+}
+
+async function storeCurrentBenchmark(info: HostInfo): Promise<void> {
+  if (info.p_calculated > 0 && info.p_fpops > 0) {
+    benchmarks.value = await benchmarkRecord(
+      info.p_ncpus,
+      info.p_fpops,
+      info.p_iops,
+      info.p_calculated,
+    );
+  } else {
+    benchmarks.value = await benchmarkHistory();
+  }
+}
+
+async function pollBenchmark(): Promise<void> {
+  if (!benchmarkRunning.value) return;
+  if (Date.now() - benchmarkStartedAt > BENCHMARK_TIMEOUT_MS) {
+    stopBenchmarkTimer();
+    benchmarkRunning.value = false;
+    benchmarkError.value = "benchmark_timeout";
+    return;
+  }
+  try {
+    const info = await getHostInfo();
+    if (
+      info.p_calculated > 0 &&
+      info.p_calculated !== benchmarkBeforeCalculated
+    ) {
+      stopBenchmarkTimer();
+      hostInfo.value = info;
+      await storeCurrentBenchmark(info);
+      benchmarkRunning.value = false;
+      benchmarkNoticeKey.value = "host.benchmark.done";
+    }
+  } catch {
+    // Transient RPC errors while BOINC is busy are retried until timeout.
+  }
+}
+
+async function startBenchmark(): Promise<void> {
+  showBenchmarkConfirm.value = false;
+  benchmarkError.value = null;
+  benchmarkNoticeKey.value = "";
+  benchmarkRunning.value = true;
+  benchmarkBeforeCalculated = hostInfo.value?.p_calculated ?? 0;
+  benchmarkStartedAt = Date.now();
+  try {
+    await runBenchmarks();
+    await pollBenchmark();
+    if (benchmarkRunning.value) {
+      stopBenchmarkTimer();
+      benchmarkTimer = setInterval(() => void pollBenchmark(), 2000);
+    }
+  } catch (e) {
+    benchmarkRunning.value = false;
+    benchmarkError.value = String(e);
+  }
+}
+
 onMounted(async () => {
   loading.value = true;
   error.value = null;
   try {
-    hostInfo.value = await getHostInfo();
+    const info = await getHostInfo();
+    hostInfo.value = info;
+    try {
+      await storeCurrentBenchmark(info);
+    } catch {
+      // History may be unavailable; host info still renders normally.
+    }
   } catch (e) {
     error.value = String(e);
   } finally {
     loading.value = false;
   }
+});
+
+onUnmounted(() => {
+  stopBenchmarkTimer();
 });
 </script>
 
@@ -100,6 +272,121 @@ onMounted(async () => {
 
     <template v-else-if="hostInfo">
       <div class="cards-grid">
+        <!-- CPU benchmark: a deliberately low-frequency diagnostic. -->
+        <div class="info-card benchmark-card">
+          <div class="benchmark-head">
+            <div>
+              <h3 class="card-title benchmark-title">
+                {{ $t("host.benchmark.title") }}
+              </h3>
+              <p class="benchmark-desc">{{ $t("host.benchmark.desc") }}</p>
+            </div>
+            <button
+              class="benchmark-btn"
+              :disabled="benchmarkRunning"
+              @click="showBenchmarkConfirm = true"
+            >
+              {{
+                benchmarkRunning
+                  ? $t("host.benchmark.running")
+                  : $t("host.benchmark.run")
+              }}
+            </button>
+          </div>
+
+          <div v-if="showBenchmarkConfirm" class="benchmark-confirm">
+            <p>{{ $t("host.benchmark.confirm") }}</p>
+            <div class="benchmark-confirm-actions">
+              <button
+                class="benchmark-btn secondary"
+                @click="showBenchmarkConfirm = false"
+              >
+                {{ $t("confirm.cancel") }}
+              </button>
+              <button class="benchmark-btn" @click="startBenchmark">
+                {{ $t("host.benchmark.start") }}
+              </button>
+            </div>
+          </div>
+
+          <p v-if="benchmarkRunning" class="benchmark-status" role="status">
+            {{ $t("host.benchmark.runningHint") }}
+          </p>
+          <p v-if="benchmarkError" class="benchmark-error">
+            {{
+              benchmarkError === "benchmark_timeout"
+                ? $t("host.benchmark.timeout")
+                : benchmarkError
+            }}
+          </p>
+          <p v-if="benchmarkNoticeKey" class="benchmark-notice">
+            {{ $t(benchmarkNoticeKey) }}
+          </p>
+
+          <template v-if="benchmarkTarget">
+            <div class="benchmark-grid">
+              <div class="benchmark-stat">
+                <span>{{ $t("host.benchmark.lastTested") }}</span>
+                <strong>{{ formatBenchmarkTime(benchmarkTarget.measured_at) }}</strong>
+              </div>
+              <div class="benchmark-stat">
+                <span>{{ $t("host.benchmark.fpPerCore") }}</span>
+                <strong>
+                  {{ formatGFLOPS(benchmarkTarget.fpops_per_core) }}
+                  <em
+                    v-if="fpDelta != null"
+                    class="benchmark-delta"
+                    :class="{ down: fpDelta < 0 }"
+                    >{{ formatDelta(fpDelta) }}</em
+                  >
+                </strong>
+              </div>
+              <div class="benchmark-stat">
+                <span>{{ $t("host.benchmark.intPerCore") }}</span>
+                <strong>
+                  {{ formatGIOPS(benchmarkTarget.iops_per_core) }}
+                  <em
+                    v-if="iopDelta != null"
+                    class="benchmark-delta"
+                    :class="{ down: iopDelta < 0 }"
+                    >{{ formatDelta(iopDelta) }}</em
+                  >
+                </strong>
+              </div>
+              <div class="benchmark-stat">
+                <span>{{ $t("host.benchmark.cores") }}</span>
+                <strong>{{ benchmarkTarget.p_ncpus }}</strong>
+              </div>
+              <div class="benchmark-stat">
+                <span>{{ $t("host.benchmark.totalFp") }}</span>
+                <strong>{{ formatGFLOPS(benchmarkTarget.fpops_total) }}</strong>
+              </div>
+            </div>
+          </template>
+          <p v-else class="benchmark-empty">
+            {{ $t("host.benchmark.noResults") }}
+          </p>
+
+          <div v-if="benchmarks.length > 1" class="benchmark-history">
+            <span class="benchmark-history-title">{{
+              $t("host.benchmark.history")
+            }}</span>
+            <ul>
+              <li v-for="row in benchmarks.slice(0, 5)" :key="row.id">
+                <span>{{ formatBenchmarkTime(row.measured_at) }}</span>
+                <span>
+                  {{ formatGFLOPS(row.fpops_per_core) }} ·
+                  {{ formatGIOPS(row.iops_per_core) }} ·
+                  {{ $t("host.benchmark.coresShort", { n: row.p_ncpus }) }}
+                </span>
+              </li>
+            </ul>
+          </div>
+          <p class="benchmark-footnote">
+            {{ $t("host.benchmark.footnote") }}
+          </p>
+        </div>
+
         <!-- System -->
         <div class="info-card">
           <h3 class="card-title">{{ $t("host.system") }}</h3>
@@ -423,5 +710,190 @@ onMounted(async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── CPU benchmark card ────────────────────────────────────────── */
+
+.benchmark-card {
+  grid-column: 1 / -1;
+}
+
+.benchmark-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.benchmark-title {
+  margin-bottom: 4px;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.benchmark-desc {
+  margin: 0;
+  max-width: 620px;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.benchmark-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), opacity var(--transition-fast);
+}
+
+.benchmark-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.benchmark-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.benchmark-btn.secondary {
+  background: transparent;
+}
+
+.benchmark-confirm {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--color-border-light);
+}
+
+.benchmark-confirm p {
+  margin: 0 0 10px;
+  font-size: var(--font-size-sm);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+.benchmark-confirm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.benchmark-status,
+.benchmark-notice,
+.benchmark-error {
+  margin: 12px 0 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.benchmark-status {
+  color: var(--color-text-secondary);
+}
+
+.benchmark-notice {
+  color: var(--color-success, #7ee2a8);
+}
+
+.benchmark-error {
+  color: var(--color-danger);
+}
+
+.benchmark-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.benchmark-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--color-border-light);
+}
+
+.benchmark-stat span {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.benchmark-stat strong {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.benchmark-delta {
+  margin-left: 4px;
+  font-style: normal;
+  font-size: var(--font-size-xs);
+  color: var(--color-success, #7ee2a8);
+}
+
+.benchmark-delta.down {
+  color: var(--color-danger);
+}
+
+.benchmark-empty {
+  margin: 14px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.benchmark-history {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.benchmark-history-title {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.benchmark-history ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.benchmark-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.benchmark-footnote {
+  margin: 12px 0 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  opacity: 0.8;
 }
 </style>

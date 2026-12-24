@@ -6,7 +6,7 @@
  * progress bar (plus one compact row per task), four headline numbers,
  * credit share, and the 30-day trend. Everything diagnostic lives elsewhere.
  */
-import { computed } from "vue";
+import { computed, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { CircleAlert, Pause, Play } from "lucide-vue-next";
 import { useTasksStore } from "../stores/tasks";
@@ -14,6 +14,7 @@ import { useProjectsStore } from "../stores/projects";
 import { useClientStore } from "../stores/client";
 import { useConnectionStore } from "../stores/connection";
 import { useStatisticsStore } from "../stores/statistics";
+import { useHistoryStore } from "../stores/history";
 import type { TaskResult } from "../types/boinc";
 import { ACTIVE_TASK_STATE, CONNECTION_STATE, RUN_MODE } from "../types/boinc";
 import { formatCreditParts, formatPercent } from "../utils/format";
@@ -27,6 +28,7 @@ const projectsStore = useProjectsStore();
 const clientStore = useClientStore();
 const connection = useConnectionStore();
 const statisticsStore = useStatisticsStore();
+const historyStore = useHistoryStore();
 
 /* ── Active tasks ─────────────────────────────────────────────── */
 
@@ -117,7 +119,14 @@ interface DayPoint {
   user: number;
 }
 
-const creditSeries = computed<DayPoint[]>(() => {
+function localDayToUnix(day: string): number {
+  const [y, m, d] = day.split("-").map(Number);
+  if (!y || !m || !d) return 0;
+  return new Date(y, m - 1, d).getTime() / 1000;
+}
+
+/** Server-side statistics (BOINC daily history), used as a fallback. */
+const serverCreditSeries = computed<DayPoint[]>(() => {
   const map = new Map<number, DayPoint>();
   for (const ps of statisticsStore.projectStats) {
     for (const d of ps.daily_statistics ?? []) {
@@ -130,6 +139,34 @@ const creditSeries = computed<DayPoint[]>(() => {
   }
   return [...map.values()].sort((a, b) => a.day - b.day);
 });
+
+/** Local history recorded on this machine; preferred once it has 2+ days. */
+const localCreditSeries = computed<DayPoint[]>(() =>
+  (historyStore.overview?.days ?? [])
+    .map((d) => ({
+      day: localDayToUnix(d.day),
+      user: d.total_credit_end,
+    }))
+    .filter((p) => p.day > 0)
+    .sort((a, b) => a.day - b.day),
+);
+
+const usingLocalHistory = computed(() => localCreditSeries.value.length >= 2);
+
+const creditSeries = computed<DayPoint[]>(() =>
+  usingLocalHistory.value ? localCreditSeries.value : serverCreditSeries.value,
+);
+
+onMounted(() => {
+  void historyStore.fetchOverview(30);
+});
+
+watch(
+  () => connected.value,
+  (isConnected) => {
+    if (isConnected) void historyStore.fetchOverview(30);
+  },
+);
 
 /* ── Credit share ─────────────────────────────────────────────── */
 
@@ -343,7 +380,12 @@ const trendLatest = computed(() => {
       <!-- 30-day trend: latest number + one line. -->
       <section class="trend glass">
         <header class="card-head">
-          <span class="card-title">{{ t("overview.trendTitle") }}</span>
+          <span class="card-title">
+            {{ t("overview.trendTitle") }}
+            <span v-if="usingLocalHistory" class="trend-source">{{
+              t("overview.trendLocal")
+            }}</span>
+          </span>
           <span v-if="trendLatest != null" class="trend-value">
             {{ formatCreditParts(trendLatest, locale).value }}<em>{{ formatCreditParts(trendLatest, locale).unit }}</em>
           </span>
@@ -711,6 +753,17 @@ const trendLatest = computed(() => {
 .share-fill {
   height: 100%;
   border-radius: inherit;
+}
+
+.trend-source {
+  margin-left: 7px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: rgba(255, 255, 255, 0.08);
+  vertical-align: middle;
 }
 
 .trend-value {

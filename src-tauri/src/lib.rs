@@ -1,3 +1,4 @@
+mod history;
 mod rpc;
 mod tray;
 mod updater;
@@ -27,6 +28,8 @@ const BOINC_DOWNLOAD_URL: &str = "https://boinc.berkeley.edu/download.php";
 
 pub(crate) struct AppState {
     client: Arc<Mutex<Option<RpcClient>>>,
+    host_key: Arc<Mutex<String>>,
+    history: Option<Arc<history::HistoryDb>>,
 }
 
 #[tauri::command]
@@ -40,6 +43,8 @@ async fn connect(
     client.connect(&password).await?;
     let mut guard = state.client.lock().await;
     *guard = Some(client);
+    drop(guard);
+    *state.host_key.lock().await = format!("{host}:{port}");
     Ok(())
 }
 
@@ -53,6 +58,8 @@ async fn connect_local(
     client.connect(&password).await?;
     let mut guard = state.client.lock().await;
     *guard = Some(client);
+    drop(guard);
+    *state.host_key.lock().await = "local".to_string();
     Ok(())
 }
 
@@ -63,6 +70,76 @@ async fn disconnect(state: State<'_, AppState>) -> Result<(), String> {
         client.disconnect().await;
     }
     Ok(())
+}
+
+fn history_db(state: &State<'_, AppState>) -> Result<Arc<history::HistoryDb>, String> {
+    state
+        .history
+        .clone()
+        .ok_or_else(|| "Local history is unavailable".to_string())
+}
+
+#[tauri::command]
+async fn history_get_overview(
+    state: State<'_, AppState>,
+    days: i64,
+) -> Result<history::HistoryOverview, String> {
+    let db = history_db(&state)?;
+    let host = state.host_key.lock().await.clone();
+    db.overview(&host, days)
+}
+
+#[tauri::command]
+async fn history_get_projects(
+    state: State<'_, AppState>,
+    days: i64,
+) -> Result<Vec<history::ProjectHistory>, String> {
+    let db = history_db(&state)?;
+    let host = state.host_key.lock().await.clone();
+    db.projects(&host, days)
+}
+
+#[tauri::command]
+async fn history_get_stats(state: State<'_, AppState>) -> Result<history::HistoryStats, String> {
+    let db = history_db(&state)?;
+    let host = state.host_key.lock().await.clone();
+    db.stats(&host)
+}
+
+#[tauri::command]
+async fn history_export_csv(state: State<'_, AppState>) -> Result<String, String> {
+    let db = history_db(&state)?;
+    let host = state.host_key.lock().await.clone();
+    db.export_csv(&host)
+}
+
+#[tauri::command]
+async fn history_clear(state: State<'_, AppState>) -> Result<(), String> {
+    let db = history_db(&state)?;
+    let host = state.host_key.lock().await.clone();
+    db.clear(&host)
+}
+
+#[tauri::command]
+async fn benchmark_record(
+    state: State<'_, AppState>,
+    ncpus: i64,
+    fpops: f64,
+    iops: f64,
+    calculated: f64,
+) -> Result<Vec<history::BenchmarkRecord>, String> {
+    let db = history_db(&state)?;
+    let host = state.host_key.lock().await.clone();
+    db.record_benchmark(&host, ncpus, fpops, iops, calculated, history::unix_now())
+}
+
+#[tauri::command]
+async fn benchmark_history(
+    state: State<'_, AppState>,
+) -> Result<Vec<history::BenchmarkRecord>, String> {
+    let db = history_db(&state)?;
+    let host = state.host_key.lock().await.clone();
+    db.benchmark_history(&host)
 }
 
 #[tauri::command]
@@ -1761,12 +1838,38 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        .manage(AppState {
-            client: Arc::new(Mutex::new(None)),
-        })
         .setup(|app| {
             let handle = app.handle().clone();
             tray::setup_tray(&handle).expect("failed to setup tray");
+
+            let client = Arc::new(Mutex::new(None));
+            let host_key = Arc::new(Mutex::new("local".to_string()));
+            let history = match app.path().app_data_dir() {
+                Ok(dir) => match history::HistoryDb::open(&dir.join("history.db")) {
+                    Ok(db) => {
+                        let db = Arc::new(db);
+                        tauri::async_runtime::spawn(history::run_recorder(
+                            client.clone(),
+                            host_key.clone(),
+                            db.clone(),
+                        ));
+                        Some(db)
+                    }
+                    Err(err) => {
+                        eprintln!("Boinc Pulse: local history disabled: {err}");
+                        None
+                    }
+                },
+                Err(err) => {
+                    eprintln!("Boinc Pulse: cannot resolve app data dir for history: {err}");
+                    None
+                }
+            };
+            app.manage(AppState {
+                client,
+                host_key,
+                history,
+            });
 
             // Parse CLI args
             if let Ok(matches) = app.cli().matches() {
@@ -1830,6 +1933,13 @@ pub fn run() {
             connect,
             connect_local,
             disconnect,
+            history_get_overview,
+            history_get_projects,
+            history_get_stats,
+            history_export_csv,
+            history_clear,
+            benchmark_record,
+            benchmark_history,
             get_connection_state,
             get_results,
             get_project_status,

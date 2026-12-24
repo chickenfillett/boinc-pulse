@@ -27,6 +27,12 @@ import {
   mockAllProjectsList,
 } from "./data/misc";
 import { CONNECTION_STATE } from "../types/boinc";
+import {
+  mockHistoryState,
+  mockOverview,
+  mockProjectsHistory,
+} from "./data/history";
+import type { BenchmarkRecord } from "../types/history";
 
 export function handleIpc(cmd: string, payload?: InvokeArgs): unknown {
   switch (cmd) {
@@ -65,6 +71,64 @@ export function handleIpc(cmd: string, payload?: InvokeArgs): unknown {
       return mockDiskUsage;
     case "get_host_info":
       return mockHostInfo;
+    case "history_get_overview": {
+      const days = Number((payload as Record<string, unknown>)?.days ?? 0);
+      return mockOverview(days);
+    }
+    case "history_get_projects": {
+      const days = Number((payload as Record<string, unknown>)?.days ?? 0);
+      return mockProjectsHistory(days);
+    }
+    case "history_get_stats":
+      return mockHistoryState.stats;
+    case "history_export_csv":
+      return "/tmp/boinc-pulse-history-mock.csv";
+    case "history_clear":
+      mockHistoryState.days.length = 0;
+      mockHistoryState.projects.forEach((p) => {
+        p.daily.length = 0;
+      });
+      mockHistoryState.benchmarks.length = 0;
+      mockHistoryState.stats = {
+        ...mockHistoryState.stats,
+        total_days: 0,
+        sample_count: 0,
+        task_count: 0,
+        benchmark_count: 0,
+      };
+      return undefined;
+    case "benchmark_history":
+      return [...mockHistoryState.benchmarks].sort(
+        (a, b) => b.measured_at - a.measured_at,
+      );
+    case "benchmark_record": {
+      const args = (payload ?? {}) as Record<string, number>;
+      const measuredAt = Math.round(args.calculated ?? 0);
+      if (
+        measuredAt > 0 &&
+        Number(args.fpops) > 0 &&
+        !mockHistoryState.benchmarks.some(
+          (b) => b.measured_at === measuredAt,
+        )
+      ) {
+        const ncpus = Math.max(1, args.ncpus || 1);
+        const row: BenchmarkRecord = {
+          id: mockHistoryState.benchmarks.length + 1,
+          host_key: "local",
+          measured_at: measuredAt,
+          recorded_at: Math.round(Date.now() / 1000),
+          p_ncpus: ncpus,
+          fpops_per_core: args.fpops,
+          iops_per_core: args.iops,
+          fpops_total: args.fpops * ncpus,
+          iops_total: args.iops * ncpus,
+        };
+        mockHistoryState.benchmarks.push(row);
+      }
+      return [...mockHistoryState.benchmarks].sort(
+        (a, b) => b.measured_at - a.measured_at,
+      );
+    }
     case "get_preferences":
     case "get_global_prefs_working":
     case "get_global_prefs_file":
@@ -103,6 +167,15 @@ export function handleIpc(cmd: string, payload?: InvokeArgs): unknown {
     case "download_update":
       return undefined;
 
+    case "run_benchmarks": {
+      // Browser preview: simulate a short CPU benchmark finishing
+      // immediately so the Host page's polling flow can be exercised.
+      mockHostInfo.p_fpops = mockHostInfo.p_fpops * 1.012;
+      mockHostInfo.p_iops = mockHostInfo.p_iops * 1.018;
+      mockHostInfo.p_calculated = Date.now() / 1000;
+      return undefined;
+    }
+
     // ── Write / action commands (no-op) ────────
     case "suspend_task":
     case "resume_task":
@@ -120,7 +193,6 @@ export function handleIpc(cmd: string, payload?: InvokeArgs): unknown {
     case "retry_transfer":
     case "abort_transfer":
     case "retry_pending_transfers":
-    case "run_benchmarks":
     case "shutdown_client":
     case "start_boinc_client":
     case "set_preferences":

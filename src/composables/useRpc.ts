@@ -27,6 +27,12 @@ import type {
   OldResult,
   WorkunitApp,
 } from "../types/boinc";
+import type {
+  BenchmarkRecord,
+  HistoryOverview,
+  HistoryStats,
+  ProjectHistory,
+} from "../types/history";
 
 /**
  * Thin wrappers around Tauri invoke() calls to the Rust backend.
@@ -235,6 +241,41 @@ export async function setPreferences(prefs: GlobalPreferences): Promise<void> {
 
 export async function getHostInfo(): Promise<HostInfo> {
   return invoke("get_host_info");
+}
+
+// ── Local history & benchmark records ────────────────────────────
+
+export async function historyGetOverview(days: number): Promise<HistoryOverview> {
+  return invoke("history_get_overview", { days });
+}
+
+export async function historyGetProjects(days: number): Promise<ProjectHistory[]> {
+  return invoke("history_get_projects", { days });
+}
+
+export async function historyGetStats(): Promise<HistoryStats> {
+  return invoke("history_get_stats");
+}
+
+export async function historyExportCsv(): Promise<string> {
+  return invoke("history_export_csv");
+}
+
+export async function historyClear(): Promise<void> {
+  return invoke("history_clear");
+}
+
+export async function benchmarkRecord(
+  ncpus: number,
+  fpops: number,
+  iops: number,
+  calculated: number,
+): Promise<BenchmarkRecord[]> {
+  return invoke("benchmark_record", { ncpus, fpops, iops, calculated });
+}
+
+export async function benchmarkHistory(): Promise<BenchmarkRecord[]> {
+  return invoke("benchmark_history");
 }
 
 // ── Project attach ───────────────────────────────────────────────

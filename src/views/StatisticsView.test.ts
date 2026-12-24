@@ -31,6 +31,27 @@ vi.mock("../composables/useRpc", () => ({
     },
   ]),
   getProjectStatus: vi.fn().mockResolvedValue([]),
+  historyGetOverview: vi.fn().mockResolvedValue({
+    host_key: "local",
+    days: [],
+    total_days: 0,
+    total_gained: 0,
+    avg_daily: 0,
+    tasks_completed: 0,
+    tasks_failed: 0,
+    first_day: null,
+    last_day: null,
+  }),
+  historyGetProjects: vi.fn().mockResolvedValue([]),
+  historyGetStats: vi.fn().mockResolvedValue({
+    host_key: "local",
+    db_path: "",
+    db_size_bytes: 0,
+    total_days: 0,
+    sample_count: 0,
+    task_count: 0,
+    benchmark_count: 0,
+  }),
 }));
 
 vi.mock("../components/PageHeader.vue", () => ({

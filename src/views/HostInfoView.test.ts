@@ -4,6 +4,9 @@ import HostInfoView from "./HostInfoView.vue";
 import type { HostInfo, Coproc, WslDistro } from "../types/boinc";
 
 const mockGetHostInfo = vi.fn();
+const mockRunBenchmarks = vi.fn();
+const mockBenchmarkRecord = vi.fn();
+const mockBenchmarkHistory = vi.fn();
 
 vi.mock("@tauri-apps/api/core", () => ({
   invoke: vi.fn(),
@@ -11,6 +14,9 @@ vi.mock("@tauri-apps/api/core", () => ({
 
 vi.mock("../composables/useRpc", () => ({
   getHostInfo: () => mockGetHostInfo(),
+  runBenchmarks: () => mockRunBenchmarks(),
+  benchmarkRecord: (...args: unknown[]) => mockBenchmarkRecord(...args),
+  benchmarkHistory: () => mockBenchmarkHistory(),
 }));
 
 function makeCoproc(overrides: Partial<Coproc> = {}): Coproc {
@@ -93,6 +99,12 @@ function mountView() {
 describe("HostInfoView", () => {
   beforeEach(() => {
     mockGetHostInfo.mockReset();
+    mockRunBenchmarks.mockReset();
+    mockBenchmarkRecord.mockReset();
+    mockBenchmarkHistory.mockReset();
+    mockRunBenchmarks.mockResolvedValue(undefined);
+    mockBenchmarkRecord.mockResolvedValue([]);
+    mockBenchmarkHistory.mockResolvedValue([]);
   });
 
   it("shows loading state initially", () => {
@@ -313,5 +325,103 @@ describe("HostInfoView", () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain("0.0 GB");
+  });
+
+  it("renders the CPU benchmark card with the latest recorded result", async () => {
+    const measured = 1_700_000_000;
+    mockGetHostInfo.mockResolvedValue(
+      makeHostInfo({ p_calculated: measured, p_fpops: 3.29e9, p_iops: 6.58e9 }),
+    );
+    mockBenchmarkRecord.mockResolvedValue([
+      {
+        id: 1,
+        host_key: "local",
+        measured_at: measured,
+        recorded_at: measured,
+        p_ncpus: 8,
+        fpops_per_core: 3.29e9,
+        iops_per_core: 6.58e9,
+        fpops_total: 26.32e9,
+        iops_total: 52.64e9,
+      },
+    ]);
+    const wrapper = mountView();
+    await flushPromises();
+
+    expect(wrapper.find(".benchmark-card").exists()).toBe(true);
+    expect(wrapper.text()).toContain("host.benchmark.fpPerCore");
+    expect(wrapper.text()).toContain("3.29 GFLOPS");
+    expect(wrapper.text()).toContain("6.58 GIOPS");
+    expect(wrapper.text()).toContain("26.32 GFLOPS");
+  });
+
+  it("asks for confirmation, runs the benchmark and stores the new result", async () => {
+    const before = makeHostInfo({
+      p_calculated: 1_700_000_000,
+      p_fpops: 3.0e9,
+      p_iops: 6.0e9,
+    });
+    const after = makeHostInfo({
+      p_calculated: 1_700_000_060,
+      p_fpops: 3.3e9,
+      p_iops: 6.6e9,
+    });
+    mockGetHostInfo
+      .mockResolvedValueOnce(before)
+      .mockResolvedValueOnce(after);
+    mockBenchmarkRecord
+      .mockResolvedValueOnce([
+        {
+          id: 1,
+          host_key: "local",
+          measured_at: 1_700_000_000,
+          recorded_at: 1_700_000_000,
+          p_ncpus: 8,
+          fpops_per_core: 3.0e9,
+          iops_per_core: 6.0e9,
+          fpops_total: 24e9,
+          iops_total: 48e9,
+        },
+      ])
+      .mockResolvedValueOnce([
+        {
+          id: 2,
+          host_key: "local",
+          measured_at: 1_700_000_060,
+          recorded_at: 1_700_000_060,
+          p_ncpus: 8,
+          fpops_per_core: 3.3e9,
+          iops_per_core: 6.6e9,
+          fpops_total: 26.4e9,
+          iops_total: 52.8e9,
+        },
+        {
+          id: 1,
+          host_key: "local",
+          measured_at: 1_700_000_000,
+          recorded_at: 1_700_000_000,
+          p_ncpus: 8,
+          fpops_per_core: 3.0e9,
+          iops_per_core: 6.0e9,
+          fpops_total: 24e9,
+          iops_total: 48e9,
+        },
+      ]);
+    const wrapper = mountView();
+    await flushPromises();
+
+    await wrapper.find(".benchmark-btn").trigger("click");
+    expect(wrapper.find(".benchmark-confirm").exists()).toBe(true);
+    const startButtons = wrapper
+      .findAll(".benchmark-confirm-actions .benchmark-btn")
+      .filter((b) => b.text().includes("host.benchmark.start"));
+    expect(startButtons).toHaveLength(1);
+    await startButtons[0].trigger("click");
+    await flushPromises();
+
+    expect(mockRunBenchmarks).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).toContain("3.30 GFLOPS");
+    expect(wrapper.text()).toContain("+10.0%");
+    expect(wrapper.text()).toContain("host.benchmark.done");
   });
 });

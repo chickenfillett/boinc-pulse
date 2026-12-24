@@ -67,7 +67,8 @@
     "okLabel": "成功",
     "errLabel": "失败",
     "parallelTasks": "{n} 个任务并行",
-    "totalProgress": "总进度"
+    "totalProgress": "总进度",
+    "trendLocal": "本地记录"
   },
   "sidebar": {
     "computing": "正在计算",
@@ -347,7 +348,27 @@
     "install": "安装",
     "distro": "发行版",
     "os": "操作系统",
-    "docker": "Docker"
+    "docker": "Docker",
+    "benchmark": {
+      "title": "CPU 性能体检",
+      "desc": "用 BOINC 自带的 Whetstone（浮点）和 Dhrystone（整数）测试测一遍所有 CPU 核心。结果只保存在本机，不会上传。",
+      "run": "重新测试性能",
+      "running": "测试中…",
+      "runningHint": "正在测试 CPU 性能，计算和网络传输会暂时暂停，结束后会自动恢复（通常 30–60 秒）。",
+      "confirm": "接下来约 30–60 秒内，BOINC 会暂停所有计算，测试 CPU 的浮点与整数性能，结束后自动恢复任务。建议插上电源并关闭高负载程序，结果会更准确。",
+      "start": "开始测试",
+      "done": "测试完成，结果已记入本地历史。",
+      "timeout": "等待测试结果超时。BOINC 可能仍在计算，请稍后再查看，或重新测试。",
+      "lastTested": "上次测试",
+      "fpPerCore": "浮点性能 / 核",
+      "intPerCore": "整数性能 / 核",
+      "cores": "CPU 核心数",
+      "totalFp": "整机浮点估算",
+      "noResults": "还没有性能测试记录。点击“重新测试性能”开始第一次测试。",
+      "history": "历史记录",
+      "coresShort": "{n} 核",
+      "footnote": "数值来自 BOINC 的 Whetstone（MIPS）与 Dhrystone（MIPS）测试，适合比较同一台机器前后的性能变化。内存带宽从 2004 年起不再实测，因此这里不展示。"
+    }
   },
   "statistics": {
     "loading": "正在加载统计信息...",
@@ -370,6 +391,15 @@
       "month": "30 天",
       "all": "全部",
       "insufficient": "当前仅 {n} 天数据，已显示全部"
+    },
+    "history": {
+      "title": "本地历史记录",
+      "sourceLocal": "图表来自本地记录",
+      "days": "已记录 {n} 天",
+      "totalGained": "累计积分",
+      "avgDaily": "日均积分",
+      "completed": "已完成任务",
+      "failed": "失败任务"
     }
   },
   "notices": {
@@ -504,7 +534,18 @@
       "saturday": "周六"
     },
     "selectTime": "点击输入，如 8:30",
-    "modified": "已改"
+    "modified": "已改",
+    "history": {
+      "title": "本地历史记录",
+      "desc": "每 5 分钟在本机记录一次积分、任务和磁盘变化。数据只保存在这台设备上，不发送通知，也不会上传。",
+      "daysAndSamples": "已记录 {days} 天 · {samples} 个原始采样",
+      "export": "导出 CSV",
+      "exported": "已导出到：{path}",
+      "clear": "清空历史",
+      "clearConfirm": "清空后无法恢复，确定删除全部本地历史吗？",
+      "clearConfirmBtn": "确认清空",
+      "cleared": "本地历史已清空。"
+    }
   },
   "about": {
     "title": "BOINC Pulse",
@@ -927,7 +968,8 @@
       "manualToast": "已打开系统设置——请在“登录项”中关闭“BOINCManager”。",
       "linuxManualToast": "系统级开机自启位于 {path}——请以 root 权限移除以禁用。",
       "windowsHklmManualToast": "系统级 Run 项“{valueName}”位于 HKLM——请以管理员权限移除以禁用。",
-      "errorToast": "无法关闭 BOINC 管理器的开机自启。"
+      "errorToast": "无法关闭 BOINC 管理器的开机自启。",
+      "useBoincPulseOnly": "仅使用 BOINC Pulse"
     },
     "install": {
       "title": "尚未安装 BOINC",

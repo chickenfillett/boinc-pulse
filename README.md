@@ -19,11 +19,11 @@
 
 - **Overview**: a single aggregate progress bar with one compact row per parallel task, four headline numbers (total credit, host credit, recent daily average, tasks completed), project credit share, and 30-day credit trend — all on one screen.
 - **Tasks & Projects**: responsive tables for wide and narrow windows with sorting and filtering, task suspend/resume/abort, project attach wizard (login or create account), account manager support, project update/reset/detach, property dialogs, and structured error messages with a clear cause and next step.
-- **Statistics**: per-project daily gained credit and recent daily average charts with selectable time ranges.
+- **Statistics**: per-project daily gained credit and recent daily average charts with selectable time ranges; local history takes over once two or more days have been recorded on this device.
 - **Notices & Event Log**: notice bodies are sanitized with DOMPurify before rendering; event log supports filtering and copying.
-- **Disk Usage / Host Info / Transfers**: disk quota and per-project usage with a rounded frosted-glass ring chart, host hardware and coprocessor information, and upload/download queue management.
+- **Disk Usage / Host Info / Transfers**: disk quota and per-project usage with a rounded frosted-glass ring chart, host hardware and coprocessor information with an on-demand CPU benchmark (BOINC Whetstone/Dhrystone) and its local history, and upload/download queue management.
 - **Run Control**: full speed / power saving / pause, with CPU, GPU, and network activity controllable separately; stays in the system tray and can close to tray.
-- **Preferences**: computing schedule, CPU / memory / disk limits, network and proxy, manager options, and exclusive apps; inspect the source of each setting (current value / override file / default).
+- **Preferences**: computing schedule, CPU / memory / disk limits, network and proxy, manager options, exclusive apps, and local history controls (storage stats, CSV export, clear); inspect the source of each setting (current value / override file / default).
 - **Automatic Updates**: checks for and installs updates from this repository's GitHub Releases.
 
 ## Installation
