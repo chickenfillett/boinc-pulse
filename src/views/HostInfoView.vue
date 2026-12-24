@@ -88,7 +88,6 @@ const benchmarks = ref<BenchmarkRecord[]>([]);
 const showBenchmarkConfirm = ref(false);
 const benchmarkRunning = ref(false);
 const benchmarkError = ref<string | null>(null);
-const benchmarkNoticeKey = ref("");
 let benchmarkTimer: ReturnType<typeof setInterval> | null = null;
 let benchmarkStartedAt = 0;
 let benchmarkBeforeCalculated = 0;
@@ -154,6 +153,40 @@ function formatDelta(delta: number | null): string {
   return `${sign}${delta.toFixed(1)}%`;
 }
 
+const WORLD_POPULATION = 8.2e9;
+
+/** Turn raw ops/sec into a quantity people can picture. */
+function worldComparison(ops: number, kind: "fp" | "int"): string {
+  if (!Number.isFinite(ops) || ops <= 0) return "";
+  const ratio = ops / WORLD_POPULATION;
+  if (ratio < 1) {
+    return i18n.global.t(`host.benchmark.world.${kind}Percent`, {
+      n: Math.max(1, Math.round(ratio * 100)),
+    });
+  }
+  return i18n.global.t(`host.benchmark.world.${kind}Multiple`, {
+    n: ratio.toFixed(1),
+  });
+}
+
+const fpWorldComparison = computed(() =>
+  benchmarkTarget.value
+    ? worldComparison(benchmarkTarget.value.fpops_per_core, "fp")
+    : "",
+);
+
+const intWorldComparison = computed(() =>
+  benchmarkTarget.value
+    ? worldComparison(benchmarkTarget.value.iops_per_core, "int")
+    : "",
+);
+
+const totalWorldComparison = computed(() =>
+  benchmarkTarget.value
+    ? worldComparison(benchmarkTarget.value.fpops_total, "fp")
+    : "",
+);
+
 function formatBenchmarkTime(unixSeconds: number): string {
   if (!Number.isFinite(unixSeconds) || unixSeconds <= 0) return "---";
   try {
@@ -210,7 +243,6 @@ async function pollBenchmark(): Promise<void> {
       hostInfo.value = info;
       await storeCurrentBenchmark(info);
       benchmarkRunning.value = false;
-      benchmarkNoticeKey.value = "host.benchmark.done";
     }
   } catch {
     // Transient RPC errors while BOINC is busy are retried until timeout.
@@ -220,7 +252,6 @@ async function pollBenchmark(): Promise<void> {
 async function startBenchmark(): Promise<void> {
   showBenchmarkConfirm.value = false;
   benchmarkError.value = null;
-  benchmarkNoticeKey.value = "";
   benchmarkRunning.value = true;
   benchmarkBeforeCalculated = hostInfo.value?.p_calculated ?? 0;
   benchmarkStartedAt = Date.now();
@@ -279,7 +310,6 @@ onUnmounted(() => {
               <h3 class="card-title benchmark-title">
                 {{ $t("host.benchmark.title") }}
               </h3>
-              <p class="benchmark-desc">{{ $t("host.benchmark.desc") }}</p>
             </div>
             <button
               class="benchmark-btn"
@@ -309,18 +339,12 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <p v-if="benchmarkRunning" class="benchmark-status" role="status">
-            {{ $t("host.benchmark.runningHint") }}
-          </p>
           <p v-if="benchmarkError" class="benchmark-error">
             {{
               benchmarkError === "benchmark_timeout"
                 ? $t("host.benchmark.timeout")
                 : benchmarkError
             }}
-          </p>
-          <p v-if="benchmarkNoticeKey" class="benchmark-notice">
-            {{ $t(benchmarkNoticeKey) }}
           </p>
 
           <template v-if="benchmarkTarget">
@@ -340,6 +364,7 @@ onUnmounted(() => {
                     >{{ formatDelta(fpDelta) }}</em
                   >
                 </strong>
+                <small class="benchmark-analogy">{{ fpWorldComparison }}</small>
               </div>
               <div class="benchmark-stat">
                 <span>{{ $t("host.benchmark.intPerCore") }}</span>
@@ -352,6 +377,7 @@ onUnmounted(() => {
                     >{{ formatDelta(iopDelta) }}</em
                   >
                 </strong>
+                <small class="benchmark-analogy">{{ intWorldComparison }}</small>
               </div>
               <div class="benchmark-stat">
                 <span>{{ $t("host.benchmark.cores") }}</span>
@@ -360,6 +386,7 @@ onUnmounted(() => {
               <div class="benchmark-stat">
                 <span>{{ $t("host.benchmark.totalFp") }}</span>
                 <strong>{{ formatGFLOPS(benchmarkTarget.fpops_total) }}</strong>
+                <small class="benchmark-analogy">{{ totalWorldComparison }}</small>
               </div>
             </div>
           </template>
@@ -382,9 +409,6 @@ onUnmounted(() => {
               </li>
             </ul>
           </div>
-          <p class="benchmark-footnote">
-            {{ $t("host.benchmark.footnote") }}
-          </p>
         </div>
 
         <!-- System -->
@@ -720,7 +744,7 @@ onUnmounted(() => {
 
 .benchmark-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
@@ -730,14 +754,6 @@ onUnmounted(() => {
   margin-bottom: 4px;
   padding-bottom: 0;
   border-bottom: none;
-}
-
-.benchmark-desc {
-  margin: 0;
-  max-width: 620px;
-  font-size: var(--font-size-sm);
-  line-height: 1.55;
-  color: var(--color-text-secondary);
 }
 
 .benchmark-btn {
@@ -787,23 +803,10 @@ onUnmounted(() => {
   justify-content: flex-end;
 }
 
-.benchmark-status,
-.benchmark-notice,
 .benchmark-error {
   margin: 12px 0 0;
   font-size: var(--font-size-sm);
   line-height: 1.5;
-}
-
-.benchmark-status {
-  color: var(--color-text-secondary);
-}
-
-.benchmark-notice {
-  color: var(--color-success, #7ee2a8);
-}
-
-.benchmark-error {
   color: var(--color-danger);
 }
 
@@ -848,6 +851,12 @@ onUnmounted(() => {
   color: var(--color-danger);
 }
 
+.benchmark-analogy {
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}
+
 .benchmark-empty {
   margin: 14px 0 0;
   font-size: var(--font-size-sm);
@@ -889,11 +898,4 @@ onUnmounted(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.benchmark-footnote {
-  margin: 12px 0 0;
-  font-size: var(--font-size-xs);
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-  opacity: 0.8;
-}
 </style>

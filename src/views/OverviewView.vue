@@ -380,12 +380,7 @@ const trendLatest = computed(() => {
       <!-- 30-day trend: latest number + one line. -->
       <section class="trend glass">
         <header class="card-head">
-          <span class="card-title">
-            {{ t("overview.trendTitle") }}
-            <span v-if="usingLocalHistory" class="trend-source">{{
-              t("overview.trendLocal")
-            }}</span>
-          </span>
+          <span class="card-title">{{ t("overview.trendTitle") }}</span>
           <span v-if="trendLatest != null" class="trend-value">
             {{ formatCreditParts(trendLatest, locale).value }}<em>{{ formatCreditParts(trendLatest, locale).unit }}</em>
           </span>
@@ -753,17 +748,6 @@ const trendLatest = computed(() => {
 .share-fill {
   height: 100%;
   border-radius: inherit;
-}
-
-.trend-source {
-  margin-left: 7px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  background: rgba(255, 255, 255, 0.08);
-  vertical-align: middle;
 }
 
 .trend-value {

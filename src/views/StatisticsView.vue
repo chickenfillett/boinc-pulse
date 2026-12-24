@@ -182,14 +182,6 @@ const projectLegend = computed(() => {
     }));
 });
 
-/** 数据可用天数，用于区间不足提示。 */
-const availableDays = computed(() => chartData.value?.length ?? 0);
-const rangeInsufficient = computed(() => {
-  if (range.value === "all") return false;
-  const need = range.value === "7" ? 7 : 30;
-  return availableDays.value > 0 && availableDays.value < need;
-});
-
 onMounted(() => {
   store.fetchStatistics();
   void historyStore.fetchAll(0);
@@ -241,14 +233,12 @@ onKeyStroke("h", (e) => {
     >
       <header class="history-summary-head">
         <span class="history-summary-title">{{ $t("statistics.history.title") }}</span>
-        <span class="history-summary-meta">
-          <span v-if="usingLocalHistory" class="history-source-badge">{{
-            $t("statistics.history.sourceLocal")
-          }}</span>
-          {{ $t("statistics.history.days", { n: historyStore.overview.total_days }) }}
-        </span>
       </header>
       <div class="history-summary-grid">
+        <div class="history-stat">
+          <span>{{ $t("statistics.history.recordedDays") }}</span>
+          <strong>{{ historyStore.overview.total_days }}</strong>
+        </div>
         <div class="history-stat">
           <span>{{ $t("statistics.history.totalGained") }}</span>
           <strong>
@@ -290,7 +280,7 @@ onKeyStroke("h", (e) => {
     />
 
     <template v-else>
-      <!-- Controls bar -->
+      <!-- One compact toolbar: view mode, project, range and actor toggles. -->
       <div class="controls-bar">
         <div class="segmented-control">
           <button
@@ -315,49 +305,44 @@ onKeyStroke("h", (e) => {
           @open="pickerOpen = true"
           @close="pickerOpen = false"
         />
-      </div>
 
-      <!-- Range selector: shared by both charts -->
-      <div class="range-bar">
-        <button
-          v-for="opt in RANGE_LABELS"
-          :key="opt.key"
-          :class="['segment', { active: range === opt.key }]"
-          @click="range = opt.key"
-        >
-          {{ t(opt.labelKey) }}
-        </button>
-      </div>
-      <p v-if="rangeInsufficient" class="range-note">
-        {{ $t("statistics.range.insufficient", { n: availableDays }) }}
-      </p>
+        <div class="range-bar">
+          <button
+            v-for="opt in RANGE_LABELS"
+            :key="opt.key"
+            :class="['segment', { active: range === opt.key }]"
+            @click="range = opt.key"
+          >
+            {{ t(opt.labelKey) }}
+          </button>
+        </div>
 
-      <!-- Actor toggles -->
-      <div class="series-toggles">
-        <label class="series-toggle">
-          <input
-            type="checkbox"
-            :checked="enabledActors.has('user')"
-            @change="toggleActor('user')"
-          />
-          <span
-            class="series-swatch"
-            :style="{ background: actorColors.user }"
-          ></span>
-          <span class="series-label">{{ $t("statistics.user") }}</span>
-        </label>
-        <label class="series-toggle">
-          <input
-            type="checkbox"
-            :checked="enabledActors.has('host')"
-            @change="toggleActor('host')"
-          />
-          <span
-            class="series-swatch"
-            :style="{ background: actorColors.host }"
-          ></span>
-          <span class="series-label">{{ $t("statistics.host") }}</span>
-        </label>
+        <div class="series-toggles">
+          <label class="series-toggle">
+            <input
+              type="checkbox"
+              :checked="enabledActors.has('user')"
+              @change="toggleActor('user')"
+            />
+            <span
+              class="series-swatch"
+              :style="{ background: actorColors.user }"
+            ></span>
+            <span class="series-label">{{ $t("statistics.user") }}</span>
+          </label>
+          <label class="series-toggle">
+            <input
+              type="checkbox"
+              :checked="enabledActors.has('host')"
+              @change="toggleActor('host')"
+            />
+            <span
+              class="series-swatch"
+              :style="{ background: actorColors.host }"
+            ></span>
+            <span class="series-label">{{ $t("statistics.host") }}</span>
+          </label>
+        </div>
       </div>
 
       <!-- Project legend in "all" mode -->
@@ -399,16 +384,13 @@ onKeyStroke("h", (e) => {
 }
 
 .history-summary {
+  flex: none;
   margin-bottom: var(--space-md);
   padding: 14px 16px;
   border-radius: 16px;
 }
 
 .history-summary-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   margin-bottom: 10px;
 }
 
@@ -418,25 +400,9 @@ onKeyStroke("h", (e) => {
   color: var(--color-text-primary);
 }
 
-.history-summary-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.history-source-badge {
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-secondary);
-}
-
 .history-summary-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -486,15 +452,25 @@ onKeyStroke("h", (e) => {
 
 .controls-bar {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-md);
+  gap: 10px;
   margin-bottom: var(--space-md);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.controls-bar :deep(.app-select) {
+  flex: 0 1 170px;
+  min-width: 132px;
 }
 
 .segmented-control {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
   background: var(--color-bg-tertiary);
   border-radius: var(--radius-md);
   padding: 2px;
@@ -524,17 +500,11 @@ onKeyStroke("h", (e) => {
 
 .range-bar {
   display: inline-flex;
-  align-self: flex-start;
+  flex-shrink: 0;
+  align-self: center;
   background: var(--color-bg-tertiary);
   border-radius: var(--radius-md);
   padding: 2px;
-  margin-bottom: var(--space-sm);
-}
-
-.range-note {
-  margin: 0 0 var(--space-sm);
-  font-size: var(--font-size-sm);
-  color: var(--color-warning-text);
 }
 
 .project-legend {
@@ -554,11 +524,12 @@ onKeyStroke("h", (e) => {
 
 .series-toggles {
   display: flex;
-  align-self: flex-start;
+  flex-shrink: 0;
+  align-items: center;
+  align-self: center;
   gap: 14px;
-  margin-bottom: var(--space-md);
   padding: 6px 14px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   border-radius: 999px;
   background: rgba(24, 24, 28, 0.76);
   border: 1px solid rgba(255, 255, 255, 0.14);

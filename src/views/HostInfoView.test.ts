@@ -422,6 +422,6 @@ describe("HostInfoView", () => {
     expect(mockRunBenchmarks).toHaveBeenCalledTimes(1);
     expect(wrapper.text()).toContain("3.30 GFLOPS");
     expect(wrapper.text()).toContain("+10.0%");
-    expect(wrapper.text()).toContain("host.benchmark.done");
+    expect(wrapper.text()).toContain("world population");
   });
 });

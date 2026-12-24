@@ -908,7 +908,6 @@ async function save() {
                     {{ formatHistoryBytes(historyStore.stats.db_size_bytes) }}
                   </span>
                 </div>
-                <p class="history-desc">{{ $t("prefs.history.desc") }}</p>
                 <p v-if="historyStore.stats" class="history-meta">
                   {{
                     $t("prefs.history.daysAndSamples", {
@@ -1548,11 +1547,8 @@ async function save() {
   font-variant-numeric: tabular-nums;
 }
 
-.history-desc {
-  margin: 4px 0 8px;
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-  color: var(--color-text-secondary);
+.history-panel-head {
+  margin-bottom: 8px;
 }
 
 .history-meta {

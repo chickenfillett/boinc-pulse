@@ -276,13 +276,10 @@
     "docker": "Docker",
     "benchmark": {
       "title": "CPU performance check",
-      "desc": "Runs BOINC's built-in Whetstone (floating point) and Dhrystone (integer) tests across all CPU cores. Results stay on this device and are never uploaded.",
       "run": "Run benchmark",
       "running": "Testing…",
-      "runningHint": "Measuring CPU performance. Computation and network transfers are paused and will resume automatically (usually 30–60 seconds).",
       "confirm": "BOINC will pause all computation for roughly 30–60 seconds while it measures floating-point and integer performance, then resume automatically. For steadier results, plug in power and close heavy apps.",
       "start": "Start test",
-      "done": "Benchmark complete. The result was saved to local history.",
       "timeout": "Timed out waiting for the result. BOINC may still be working — check again shortly or rerun the test.",
       "lastTested": "Last tested",
       "fpPerCore": "Floating point / core",
@@ -292,7 +289,12 @@
       "noResults": "No benchmark results yet. Click \"Run benchmark\" to take the first measurement.",
       "history": "History",
       "coresShort": "{n} cores",
-      "footnote": "Values come from BOINC's Whetstone (MIPS) and Dhrystone (MIPS) tests and are best used to compare the same machine over time. Memory bandwidth has not been measured since 2004, so it is not shown."
+      "world": {
+        "fpPercent": "≈ {n}% of the world population pressing a calculator once per second",
+        "fpMultiple": "≈ {n}× the world population pressing a calculator once per second",
+        "intPercent": "≈ {n}% of the world population counting one number per second",
+        "intMultiple": "≈ {n}× the world population counting one number per second"
+      }
     }
   },
   "statistics": {
@@ -309,12 +311,11 @@
     "chartLabel": "Statistikdiagramm",
     "history": {
       "title": "Local history",
-      "sourceLocal": "Charts from local history",
-      "days": "{n} days recorded",
       "totalGained": "Credit gained",
       "avgDaily": "Avg / day",
       "completed": "Tasks done",
-      "failed": "Failed"
+      "failed": "Failed",
+      "recordedDays": "Days recorded"
     }
   },
   "notices": {
@@ -427,7 +428,6 @@
     },
     "history": {
       "title": "Local history",
-      "desc": "Records credit, tasks and disk usage locally every 5 minutes. Data stays on this device; no notifications are sent and nothing is uploaded.",
       "daysAndSamples": "{days} days · {samples} raw samples",
       "export": "Export CSV",
       "exported": "Exported to: {path}",
@@ -817,7 +817,5 @@
       "skip": "Skip"
     }
   },
-  "overview": {
-    "trendLocal": "Local history"
-  }
+  "overview": {}
 }
