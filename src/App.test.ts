@@ -82,6 +82,8 @@ function createTestRouter() {
       { path: "/tasks", component: { template: "<div>Tasks</div>" } },
       { path: "/projects", component: { template: "<div>Projects</div>" } },
       { path: "/statistics", component: { template: "<div>Statistics</div>" } },
+      { path: "/contribution", component: { template: "<div>Contribution</div>" } },
+      { path: "/connect", component: { template: "<div>Connect</div>" } },
       { path: "/transfers", component: { template: "<div>Transfers</div>" } },
       { path: "/event-log", component: { template: "<div>Event Log</div>" } },
       { path: "/notices", component: { template: "<div>Notices</div>" } },
