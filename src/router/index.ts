@@ -9,6 +9,7 @@ import MessagesView from "../views/MessagesView.vue";
 import NoticesView from "../views/NoticesView.vue";
 import DiskUsageView from "../views/DiskUsageView.vue";
 import HostInfoView from "../views/HostInfoView.vue";
+import ContributionView from "../views/ContributionView.vue";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -20,6 +21,7 @@ const router = createRouter({
     { path: "/projects", component: ProjectsView },
     { path: "/transfers", component: TransfersView },
     { path: "/statistics", component: StatisticsView },
+    { path: "/contribution", component: ContributionView },
     { path: "/event-log", component: MessagesView },
     { path: "/notices", component: NoticesView },
     { path: "/disk", component: DiskUsageView },

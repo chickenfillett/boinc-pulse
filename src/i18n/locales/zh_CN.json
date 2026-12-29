@@ -87,7 +87,8 @@
     "preferences": "设置",
     "toggleSidebar": "切换侧边栏",
     "addProject": "添加项目",
-    "accountManager": "账户管理器"
+    "accountManager": "账户管理器",
+    "contribution": "贡献"
   },
   "tasks": {
     "activeOnly": "仅显示活动任务",
@@ -997,5 +998,45 @@
     "dailyTransfers": "每日传输",
     "empty": "暂无记录",
     "exitStatus": "退出状态"
+  },
+  "contribution": {
+    "title": "我的贡献",
+    "viewAll": "查看全部",
+    "empty": "还没有可换算的项目记录",
+    "offline": "未连接，显示上次同步的数据",
+    "approx": "估算",
+    "fallback": "通用",
+    "showBasis": "查看口径",
+    "hideBasis": "收起口径",
+    "basis": {
+      "tasks": "已完成任务",
+      "credit": "BOINC 积分",
+      "formula": "换算口径",
+      "source": "来源",
+      "verified": "核验日期"
+    },
+    "formula": {
+      "tasks": "{tasks} 个已完成任务 × {factor} = {amount} 个{unit}",
+      "fallback": "未收录专用规则，按已完成任务计数",
+      "approx": "按项目公开口径粗估"
+    },
+    "units": {
+      "researchTask": "研究任务",
+      "searchTask": "搜索任务",
+      "foldingTask": "蛋白质折叠任务",
+      "simulationTask": "模拟任务",
+      "galaxyTask": "银河系模拟任务",
+      "primeTask": "素数测试任务",
+      "asteroidTask": "小行星反演任务",
+      "climateTask": "气候模拟任务",
+      "molecularTask": "分子动力学任务",
+      "cryptoTask": "密钥测试任务",
+      "dockingTask": "分子对接任务",
+      "mathTask": "数学计算任务",
+      "wrapperTask": "子项目计算任务",
+      "samplingTask": "性能采样任务",
+      "testTask": "测试任务",
+      "genericTask": "计算任务"
+    }
   }
 }

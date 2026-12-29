@@ -79,6 +79,7 @@ const collapsedGroups = ref<string[]>([]);
 
 /** Bottom tab bar is the primary navigation in the 460px window. */
 const moreSheetItems = computed(() => [
+  { path: "/contribution", label: t("sidebar.contribution"), icon: "microscope" },
   { path: "/notices", label: t("sidebar.notices"), icon: "bell" },
   { path: "/host", label: t("sidebar.hostInfo"), icon: "monitor" },
   { path: "/disk", label: t("sidebar.diskUsage"), icon: "disk" },
@@ -548,6 +549,7 @@ const navGroups = computed(() => [
       { path: "/projects", label: t("sidebar.projects"), icon: "folder" },
       { path: "/notices", label: t("sidebar.notices"), icon: "bell" },
       { path: "/statistics", label: t("sidebar.statistics"), icon: "chart" },
+      { path: "/contribution", label: t("sidebar.contribution"), icon: "microscope" },
     ],
   },
   {
@@ -655,6 +657,8 @@ const pageTitle = computed(() => {
       return t("sidebar.notices");
     case "/statistics":
       return t("sidebar.statistics");
+    case "/contribution":
+      return t("sidebar.contribution");
     case "/disk":
       return t("sidebar.diskUsage");
     case "/host":

@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "defaultRule": {
+    "id": "generic",
+    "name": "",
+    "hosts": [],
+    "unitKey": "genericTask",
+    "unitsPerTask": 1,
+    "confidence": "fallback",
+    "sourceUrl": "https://boinc.berkeley.edu/",
+    "verifiedAt": "2026-12-29"
+  },
+  "rules": [
+    {
+      "id": "worldcommunitygrid",
+      "name": "World Community Grid",
+      "hosts": ["worldcommunitygrid.org"],
+      "unitKey": "researchTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://www.worldcommunitygrid.org/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "einsteinathome",
+      "name": "Einstein@Home",
+      "hosts": ["einsteinathome.org", "einstein.phys.uwm.edu"],
+      "unitKey": "searchTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://einsteinathome.org/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "rosettaathome",
+      "name": "Rosetta@home",
+      "hosts": ["boinc.bakerlab.org"],
+      "unitKey": "foldingTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://boinc.bakerlab.org/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "lhcathome",
+      "name": "LHC@home",
+      "hosts": ["lhcathome.cern.ch"],
+      "unitKey": "simulationTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://lhcathome.cern.ch/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "milkywayathome",
+      "name": "MilkyWay@home",
+      "hosts": ["milkyway.cs.rpi.edu"],
+      "unitKey": "galaxyTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://milkyway.cs.rpi.edu/milkyway/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "primegrid",
+      "name": "PrimeGrid",
+      "hosts": ["primegrid.com"],
+      "unitKey": "primeTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://www.primegrid.com/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "asteroidsathome",
+      "name": "Asteroids@home",
+      "hosts": ["asteroidsathome.net"],
+      "unitKey": "asteroidTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://asteroidsathome.net/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "climateprediction",
+      "name": "Climateprediction.net",
+      "hosts": ["climateprediction.net"],
+      "unitKey": "climateTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://www.climateprediction.net/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "gpugrid",
+      "name": "GPUGRID",
+      "hosts": ["gpugrid.net"],
+      "unitKey": "molecularTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://www.gpugrid.net/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "moowrapper",
+      "name": "Moo! Wrapper",
+      "hosts": ["moowrapper.com"],
+      "unitKey": "cryptoTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://moowrapper.com/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "universeathome",
+      "name": "Universe@Home",
+      "hosts": ["universeathome.pl"],
+      "unitKey": "simulationTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://universeathome.pl/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "cosmologyathome",
+      "name": "Cosmology@Home",
+      "hosts": ["cosmologyathome.org"],
+      "unitKey": "simulationTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://www.cosmologyathome.org/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "sidock",
+      "name": "SiDock@home",
+      "hosts": ["sidock.eu"],
+      "unitKey": "dockingTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://www.sidock.eu/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "numberfields",
+      "name": "NumberFields@home",
+      "hosts": ["numberfields.asu.edu"],
+      "unitKey": "mathTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://numberfields.asu.edu/NumberFields/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "gerasim",
+      "name": "Gerasim@home",
+      "hosts": ["gerasim.com.ua"],
+      "unitKey": "mathTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://gerasim.com.ua/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "yoyo",
+      "name": "yoyo@home",
+      "hosts": ["rechenkraft.net"],
+      "unitKey": "wrapperTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://www.rechenkraft.net/yoyo/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "wuprop",
+      "name": "WUProp@home",
+      "hosts": ["wuprop.boinc-af.org"],
+      "unitKey": "samplingTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://wuprop.boinc-af.org/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "tngrid",
+      "name": "TN-Grid",
+      "hosts": ["gene.disi.unitn.it"],
+      "unitKey": "researchTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://gene.disi.unitn.it/test/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "setiathome",
+      "name": "SETI@home",
+      "hosts": ["setiathome.berkeley.edu"],
+      "unitKey": "searchTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://setiathome.berkeley.edu/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "ramanujan",
+      "name": "Ramanujan Machine",
+      "hosts": ["ramanujanmachine.com"],
+      "unitKey": "mathTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://www.ramanujanmachine.com/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "denis",
+      "name": "DENIS@home",
+      "hosts": ["denis.usj.es"],
+      "unitKey": "researchTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://denis.usj.es/denisathome/",
+      "verifiedAt": "2026-12-29"
+    },
+    {
+      "id": "boinc",
+      "name": "BOINC",
+      "hosts": ["boinc.berkeley.edu"],
+      "unitKey": "testTask",
+      "unitsPerTask": 1,
+      "confidence": "exact",
+      "sourceUrl": "https://boinc.berkeley.edu/",
+      "verifiedAt": "2026-12-29"
+    }
+  ]
+}

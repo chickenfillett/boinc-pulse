@@ -11,6 +11,7 @@ import {
   Hourglass,
   LayoutGrid,
   MessagesSquare,
+  Microscope,
   Monitor,
   Newspaper,
   ScrollText,
@@ -30,6 +31,7 @@ export const EMPTY_ICONS: Record<string, Component> = {
   clipboard: ClipboardList,
   transfer: ArrowLeftRight,
   chart: ChartColumnIncreasing,
+  microscope: Microscope,
 };
 
 /** 侧栏导航图标映射。key 与 navGroups 里的 item.icon 对应。 */
@@ -43,5 +45,6 @@ export const NAV_ICONS: Record<string, Component> = {
   bell: Bell,
   disk: HardDrive,
   monitor: Monitor,
+  microscope: Microscope,
   settings: Settings,
 };

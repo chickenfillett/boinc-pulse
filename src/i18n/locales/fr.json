@@ -23,7 +23,8 @@
     "preferences": "Préférences",
     "toggleSidebar": "Afficher/masquer la barre latérale",
     "addProject": "Ajouter un projet",
-    "accountManager": "Gestionnaire de comptes"
+    "accountManager": "Gestionnaire de comptes",
+    "contribution": "Contribution"
   },
   "tasks": {
     "activeOnly": "Tâches actives uniquement",
@@ -817,5 +818,45 @@
       "skip": "Skip"
     }
   },
-  "overview": {}
+  "overview": {},
+  "contribution": {
+    "title": "My contribution",
+    "viewAll": "View all",
+    "empty": "No project contributions to convert yet",
+    "offline": "Not connected — showing the last synced data",
+    "approx": "Estimate",
+    "fallback": "Generic",
+    "showBasis": "View basis",
+    "hideBasis": "Hide basis",
+    "basis": {
+      "tasks": "Completed tasks",
+      "credit": "BOINC credit",
+      "formula": "Conversion",
+      "source": "Source",
+      "verified": "Verified"
+    },
+    "formula": {
+      "tasks": "{tasks} completed tasks × {factor} = {amount} {unit}",
+      "fallback": "No project-specific rule; counted as completed tasks",
+      "approx": "Rough estimate from the project's public basis"
+    },
+    "units": {
+      "researchTask": "research tasks",
+      "searchTask": "search tasks",
+      "foldingTask": "protein folding tasks",
+      "simulationTask": "simulation tasks",
+      "galaxyTask": "galaxy simulation tasks",
+      "primeTask": "prime search tasks",
+      "asteroidTask": "asteroid inversion tasks",
+      "climateTask": "climate simulation tasks",
+      "molecularTask": "molecular dynamics tasks",
+      "cryptoTask": "key search tasks",
+      "dockingTask": "docking tasks",
+      "mathTask": "math tasks",
+      "wrapperTask": "subproject tasks",
+      "samplingTask": "sampling tasks",
+      "testTask": "test tasks",
+      "genericTask": "computing tasks"
+    }
+  }
 }

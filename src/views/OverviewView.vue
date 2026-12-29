@@ -20,6 +20,10 @@ import { ACTIVE_TASK_STATE, CONNECTION_STATE, RUN_MODE } from "../types/boinc";
 import { formatCreditParts, formatPercent } from "../utils/format";
 import { canonicalProjectName } from "../utils/projectInfo";
 import { colorForIndex } from "../constants/chartColors";
+import {
+  computeContributions,
+  formatContributionAmount,
+} from "../utils/contribution";
 
 const { t, locale } = useI18n();
 
@@ -111,6 +115,16 @@ const dailyCredit = computed(() =>
 const completedTasks = computed(() =>
   projectsStore.projects.reduce((sum, p) => sum + (p.njobs_success ?? 0), 0),
 );
+
+/* ── Contribution summary ─────────────────────────────────────── */
+
+const contributionRows = computed(() =>
+  computeContributions(projectsStore.projects).slice(0, 3),
+);
+
+function contributionUnit(unitKey: string): string {
+  return t(`contribution.units.${unitKey}`);
+}
 
 /* ── Daily statistics series ──────────────────────────────────── */
 
@@ -353,6 +367,29 @@ const trendLatest = computed(() => {
             {{ formatCreditParts(completedTasks, locale).value }}<em>{{ formatCreditParts(completedTasks, locale).unit }}</em>
           </span>
         </div>
+      </section>
+
+      <!-- Project-specific contribution summary. -->
+      <section v-if="contributionRows.length > 0" class="contribution glass">
+        <header class="card-head">
+          <span class="card-title">{{ t("contribution.title") }}</span>
+          <router-link to="/contribution" class="card-link">
+            {{ t("contribution.viewAll") }}
+          </router-link>
+        </header>
+        <ul class="contrib-list">
+          <li
+            v-for="item in contributionRows"
+            :key="item.projectUrl"
+            class="contrib-row"
+          >
+            <span class="contrib-name">{{ item.projectName }}</span>
+            <span class="contrib-value">
+              {{ item.tasks > 0 ? formatContributionAmount(item.amount, locale) : "—" }}
+              <em>{{ contributionUnit(item.unitKey) }}</em>
+            </span>
+          </li>
+        </ul>
       </section>
 
       <!-- Project share: names and bars only, no redundant donut. -->
@@ -671,6 +708,72 @@ const trendLatest = computed(() => {
   color: var(--color-text-secondary);
 }
 
+/* ── Contribution ─────────────────────────────────────────────── */
+
+.contribution {
+  grid-column: span 12;
+  padding: 20px 22px 22px;
+}
+
+.card-link {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.card-link:hover {
+  color: var(--color-text-primary);
+}
+
+.contrib-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.contrib-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.contrib-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.contrib-value {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.contrib-value em {
+  margin-left: 2px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
 /* ── Share & trend ────────────────────────────────────────────── */
 
 .share {
@@ -862,6 +965,15 @@ const trendLatest = computed(() => {
 
   .metric-value {
     font-size: 24px;
+  }
+
+  .contribution {
+    padding: 16px 18px 18px;
+  }
+
+  .contrib-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 
   .share,
