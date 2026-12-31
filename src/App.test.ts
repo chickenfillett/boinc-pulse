@@ -352,8 +352,8 @@ describe("App", () => {
     });
     await flushPromises();
 
-    // autoConnect failed — the app lands on the connection screen first
-    expect(router.currentRoute.value.path).toBe("/connect");
+    // autoConnect failed — the app still lands on the local dashboard
+    expect(router.currentRoute.value.path).toBe("/");
     await router.push("/");
     await router.isReady();
 

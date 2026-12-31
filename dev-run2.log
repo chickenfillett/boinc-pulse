@@ -1,0 +1,4 @@
+$ tauri "dev"
+     Running BeforeDevCommand (`pnpm dev`)
+$ vite
+        Warn Waiting for your frontend dev server to start on http://localhost:1420/...

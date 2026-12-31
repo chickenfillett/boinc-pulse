@@ -1,3 +1,4 @@
+mod boinc_paths;
 mod history;
 mod rpc;
 mod tray;
@@ -910,44 +911,7 @@ fn is_boinc_running() -> bool {
 /// When `client_dir` is provided, normalizes it (file vs directory) and checks
 /// that the resulting path exists.
 fn resolve_boinc_exe(client_dir: &str) -> Result<String, String> {
-    let bin_name = if cfg!(target_os = "windows") { "boinc.exe" } else { "boinc" };
-
-    if client_dir.is_empty() {
-        let candidates: Vec<String> = if cfg!(target_os = "windows") {
-            vec![r"C:\Program Files\BOINC\boinc.exe".to_string()]
-        } else if cfg!(target_os = "macos") {
-            vec![
-                "/Applications/BOINCManager.app/Contents/Resources/boinc".to_string(),
-                "/Library/Application Support/BOINC Data/boinc".to_string(),
-                "/opt/homebrew/bin/boinc".to_string(),
-                "/usr/local/bin/boinc".to_string(),
-            ]
-        } else {
-            vec!["/usr/bin/boinc".to_string()]
-        };
-
-        for candidate in &candidates {
-            if std::path::Path::new(candidate).exists() {
-                return Ok(candidate.clone());
-            }
-        }
-
-        let tried = candidates.join(", ");
-        return Err(format!("BOINC client not found (tried: {tried})"));
-    }
-
-    let p = std::path::Path::new(client_dir);
-    let exe_path = if p.is_file() {
-        client_dir.to_string()
-    } else {
-        p.join(bin_name).to_string_lossy().to_string()
-    };
-
-    if !std::path::Path::new(&exe_path).exists() {
-        return Err(format!("BOINC client not found at {exe_path}"));
-    }
-
-    Ok(exe_path)
+    boinc_paths::resolve_boinc_exe(client_dir)
 }
 
 #[tauri::command]
@@ -958,6 +922,11 @@ fn detect_boinc_client_dir() -> Result<String, String> {
         .map(|p| p.to_string_lossy().to_string())
         .unwrap_or_else(|| exe_path.clone());
     Ok(parent)
+}
+
+#[tauri::command]
+fn detect_boinc_data_dir() -> String {
+    boinc_paths::detect_boinc_data_dir()
 }
 
 #[derive(serde::Serialize)]
@@ -1064,6 +1033,17 @@ async fn start_boinc_client(data_dir: String, client_dir: String) -> Result<(), 
 
     if !already_running {
         let exe_path = resolve_boinc_exe(&client_dir)?;
+
+        // BOINC cannot open its GUI RPC socket if the data directory does not
+        // exist yet (fresh install or no prior BOINC). Create it explicitly
+        // before spawning the core client.
+        let data_dir = if data_dir.trim().is_empty() {
+            boinc_paths::detect_boinc_data_dir()
+        } else {
+            data_dir
+        };
+        std::fs::create_dir_all(&data_dir)
+            .map_err(|e| format!("Failed to create BOINC data directory {data_dir}: {e}"))?;
 
         let mut cmd = std::process::Command::new(&exe_path);
         cmd.arg("--dir")
@@ -1991,6 +1971,7 @@ pub fn run() {
             get_newer_version,
             start_boinc_client,
             detect_boinc_client_dir,
+            detect_boinc_data_dir,
             detect_boinc_install_options,
             install_boinc_via_brew,
             detect_boinc_manager_autostart,

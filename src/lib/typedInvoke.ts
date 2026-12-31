@@ -81,6 +81,7 @@ interface CommandMap {
   // BOINC client launcher
   start_boinc_client: { args: { dataDir: string; clientDir: string }; ret: void };
   detect_boinc_client_dir: { args: Record<string, never>; ret: string };
+  detect_boinc_data_dir: { args: Record<string, never>; ret: string };
 
   // BOINC install onboarding (first run, no binary)
   detect_boinc_install_options: {

@@ -18,7 +18,7 @@ import AccountManagerWizard from "./components/AccountManagerWizard.vue";
 import Tooltip from "./components/Tooltip.vue";
 import { useWindowState } from "./composables/useWindowState";
 import { useUpdateCheck } from "./composables/useUpdateCheck";
-import { getOS, defaultDataDir } from "./composables/usePlatform";
+import { detectDataDir } from "./composables/usePlatform";
 import { notifyConnectionLost } from "./composables/useNotifications";
 import { useTasksStore } from "./stores/tasks";
 import { useProjectsStore } from "./stores/projects";
@@ -73,6 +73,7 @@ const prefsInitialTab = ref<"computing" | "manager">("computing");
 const showExitConfirm = ref(false);
 const initializing = ref(true);
 const loadingStatus = ref(t("app.loading.connectingLocal"));
+const startupError = ref<string | null>(null);
 const sidebarOpen = ref(false);
 const showMoreSheet = ref(false);
 const collapsedGroups = ref<string[]>([]);
@@ -161,11 +162,12 @@ function startAllPolling() {
 }
 
 async function autoConnect() {
-  const dataDir = defaultDataDir(await getOS());
+  startupError.value = null;
+  const dataDir = await detectDataDir();
   loadingStatus.value = t("app.loading.connectingLocal");
   await connection.connectToLocal(dataDir);
 
-  // If connection failed with a non-auth error, try auto-starting BOINC
+  // If connection failed with a non-auth error, try auto-starting the bundled BOINC core client.
   if (
     connection.state !== CONNECTION_STATE.CONNECTED &&
     connection.state !== CONNECTION_STATE.AUTH_ERROR
@@ -175,14 +177,15 @@ async function autoConnect() {
       await startBoincClient(dataDir);
       loadingStatus.value = t("app.loading.boincStarted");
       await connection.connectToLocal(dataDir);
-    } catch {
-      // BOINC not installed or failed to start — fall back to ConnectView
+    } catch (err) {
+      startupError.value = errMessage(err);
     }
   }
 
   if (autoConnectCancelled) return;
 
   if (connection.state === CONNECTION_STATE.CONNECTED) {
+    startupError.value = null;
     startAllPolling();
     router.push("/");
     // Flip out of the loading screen BEFORE awaiting onboarding —
@@ -195,24 +198,14 @@ async function autoConnect() {
     return;
   }
 
-  // Auto-connect failed. If the binary is missing, give the user a chance
-  // to install it; the install-onboarding dialog lives in the v-else branch
-  // so we must clear `initializing` before awaiting it (same reason as above).
+  // Always land on the local dashboard. Never show a connect/remote picker:
+  // the official core client is bundled with the installer.
   initializing.value = false;
   if (autoConnectCancelled) return;
-
-  const recovered = await runInstallOnboardingIfNeeded(dataDir);
-  if (autoConnectCancelled) return;
-
-  if (recovered) {
-    startAllPolling();
-    router.push("/");
-    await runOnboardingIfNeeded();
-    invoke("cleanup_old_binary").catch(() => {});
-    return;
-  }
-
-  router.replace("/connect");
+  await runInstallOnboardingIfNeeded(dataDir);
+  startupError.value =
+    startupError.value || connection.error || t("app.startup.connectFailed");
+  router.replace("/");
 }
 
 // Tauri v2 rejects a command with either `Error: <msg>` or a named
@@ -271,7 +264,7 @@ async function runInstallOnboardingIfNeeded(dataDir: string): Promise<boolean> {
 }
 
 async function handleInstallBrew() {
-  const dataDir = defaultDataDir(await getOS());
+  const dataDir = await detectDataDir();
   installing.value = true;
   try {
     await invoke("install_boinc_via_brew");
@@ -425,7 +418,14 @@ function handleKeepBoth() {
 function cancelAutoConnect() {
   autoConnectCancelled = true;
   initializing.value = false;
-  router.replace("/connect");
+  startupError.value = t("app.startup.connectFailed");
+  router.replace("/");
+}
+
+async function retryAutoConnect() {
+  autoConnectCancelled = false;
+  initializing.value = true;
+  await autoConnect();
 }
 
 // ── Tauri event listeners for system tray ───────────────────────
@@ -856,7 +856,7 @@ watch(
             type="button"
             class="sidebar-status"
             :aria-label="statusText"
-            @click="showSelectComputer = true"
+            @click="retryAutoConnect"
           >
             <span class="status-label">{{ statusText }}</span>
           </button>
@@ -905,7 +905,7 @@ watch(
           type="button"
           class="status-pill"
           :title="statusText"
-          @click="showSelectComputer = true"
+          @click="retryAutoConnect"
         >
           <span class="status-pill-text">{{ statusText }}</span>
           <span v-if="activeTaskCount > 0" class="status-pill-sep">·</span>
@@ -919,6 +919,12 @@ watch(
 
     <main id="main-content" class="main-content">
       <UpdateBanner v-if="updateAvailable && !dismissed" />
+      <div v-if="startupError" class="startup-error glass">
+        <span class="startup-error-text">{{ startupError }}</span>
+        <button type="button" class="startup-error-btn" @click="retryAutoConnect">
+          {{ $t("app.startup.retry") }}
+        </button>
+      </div>
       <div class="page-host">
         <router-view />
       </div>
@@ -1778,6 +1784,38 @@ select {
 .loading-cancel {
   margin-top: 4px;
   padding: 6px 24px;
+}
+
+.startup-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 14px;
+  padding: 14px 18px;
+  border-radius: var(--glass-radius-sm);
+  background: var(--glass-bg-strong);
+}
+
+.startup-error-text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.startup-error-btn {
+  flex: none;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--glass-border);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.startup-error-btn:hover {
+  background: var(--color-bg-elevated);
 }
 
 @keyframes spin {

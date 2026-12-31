@@ -16,6 +16,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 vi.mock("../composables/usePlatform", () => ({
   getOS: () => mockGetOS(),
   defaultDataDir: (os: string) => `/data/${os}`,
+  detectDataDir: () => Promise.resolve("/data/windows"),
   defaultClientDir: (os: string) => `/client/${os}`,
   detectClientDir: () => mockDetectClientDir(),
 }));

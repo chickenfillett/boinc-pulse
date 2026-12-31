@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
 import OverviewView from "../views/OverviewView.vue";
-import ConnectView from "../views/ConnectView.vue";
 import TasksView from "../views/TasksView.vue";
 import ProjectsView from "../views/ProjectsView.vue";
 import TransfersView from "../views/TransfersView.vue";
@@ -16,7 +15,8 @@ const router = createRouter({
   routes: [
     // The dashboard is the landing screen: one glance, zero clicks.
     { path: "/", component: OverviewView },
-    { path: "/connect", component: ConnectView },
+    // Kept for compatibility; startup never presents a connection chooser.
+    { path: "/connect", redirect: "/" },
     { path: "/tasks", component: TasksView },
     { path: "/projects", component: ProjectsView },
     { path: "/transfers", component: TransfersView },

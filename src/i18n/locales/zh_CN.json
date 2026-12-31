@@ -6,6 +6,10 @@
       "boincStarted": "BOINC 已启动，正在连接...",
       "cancel": "取消"
     },
+    "startup": {
+      "connectFailed": "无法连接本地 BOINC 客户端",
+      "retry": "重试连接"
+    },
     "skipToContent": "跳转到内容"
   },
   "overview": {

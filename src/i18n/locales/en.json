@@ -6,6 +6,10 @@
       "boincStarted": "BOINC started, connecting...",
       "cancel": "Cancel"
     },
+    "startup": {
+      "connectFailed": "Unable to connect to the local BOINC client",
+      "retry": "Retry connection"
+    },
     "skipToContent": "Skip to content"
   },
   "overview": {

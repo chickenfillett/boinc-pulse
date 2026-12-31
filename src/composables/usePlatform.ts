@@ -28,6 +28,15 @@ export function detectClientDir(): Promise<string> {
   return invoke("detect_boinc_client_dir");
 }
 
+/** Detect the actual BOINC data directory (may live on a non-C: volume). */
+export async function detectDataDir(): Promise<string> {
+  try {
+    return await invoke("detect_boinc_data_dir");
+  } catch {
+    return defaultDataDir(await getOS());
+  }
+}
+
 export function platformAssetPattern(os: OS, arch: Arch): string {
   const osLabel = { windows: "Windows", macos: "macOS", linux: "Linux" }[os];
   const archLabel = { arm64: "ARM64", x86_64: "x86_64" }[arch];

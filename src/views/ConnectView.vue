@@ -5,9 +5,9 @@ import { useI18n } from "vue-i18n";
 import Tooltip from "../components/Tooltip.vue";
 import {
   getOS,
-  defaultDataDir,
   defaultClientDir,
   detectClientDir,
+  detectDataDir,
   type OS,
 } from "../composables/usePlatform";
 import { useConnectionStore } from "../stores/connection";
@@ -71,7 +71,7 @@ onMounted(async () => {
   } catch {
     // currentOS stays "linux" as safe fallback
   } finally {
-    if (!dataDir.value) dataDir.value = defaultDataDir(currentOS);
+    if (!dataDir.value) dataDir.value = await detectDataDir();
     if (!clientDir.value) {
       try {
         clientDir.value = await detectClientDir();
@@ -100,11 +100,11 @@ function removeRecent(index: number) {
   recentConnections.value.splice(index, 1);
 }
 
-function applyRecent(entry: RecentConnection) {
+async function applyRecent(entry: RecentConnection) {
   mode.value = entry.mode;
   if (entry.mode === CONNECTION_MODE.LOCAL) {
     dataDir.value =
-      entry.dataDir ?? (osLoading.value ? "" : defaultDataDir(currentOS));
+      entry.dataDir ?? (osLoading.value ? "" : await detectDataDir());
     clientDir.value =
       entry.clientDir ?? (osLoading.value ? "" : defaultClientDir(currentOS));
   } else {

@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Capability for the main window","local":true,"windows":["main"],"permissions":["core:default","opener:default","core:tray:default","notification:default","process:default","core:window:allow-set-theme","core:window:allow-set-title","autostart:allow-enable","autostart:allow-disable","autostart:allow-is-enabled"]}}
