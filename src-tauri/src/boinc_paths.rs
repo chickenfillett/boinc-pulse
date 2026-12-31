@@ -16,10 +16,6 @@ fn exists_file(p: &str) -> bool {
     Path::new(p).is_file()
 }
 
-fn exists_state(p: &str) -> bool {
-    Path::new(p).join("client_state.xml").is_file()
-}
-
 /// Extract the executable path from a Windows service `ImagePath` value such as
 /// `"D:\Program Files\BOINC\boinc.exe" -daemon`.
 #[cfg(target_os = "windows")]
@@ -183,18 +179,51 @@ fn registry_data_dir() -> Option<String> {
     None
 }
 
+/// Score how much real BOINC state a candidate data directory holds.
+///
+/// A freshly created empty `client_state.xml` must never outrank a directory
+/// containing existing projects, credentials or credit history.
+fn data_dir_score(dir: &str) -> i32 {
+    let state = Path::new(dir).join("client_state.xml");
+    if !state.is_file() {
+        return 0;
+    }
+    let mut score = 2;
+    if let Ok(text) = std::fs::read_to_string(&state) {
+        if text.contains("<project>") || text.contains("<account>") {
+            score += 10;
+        }
+        if text.contains("<host_info>") {
+            score += 1;
+        }
+    }
+    if Path::new(dir).join("gui_rpc_auth.cfg").is_file() {
+        score += 1;
+    }
+    if Path::new(dir)
+        .join("time_stats_log")
+        .metadata()
+        .map(|m| m.len() > 100)
+        .unwrap_or(false)
+    {
+        score += 3;
+    }
+    if Path::new(dir).join("slots").is_dir() {
+        score += 2;
+    }
+    score
+}
+
 /// Detect the BOINC data directory containing existing projects/credentials.
 ///
 /// On Windows BOINC places its data directory on the same volume as the core
-/// client (`<drive>:\ProgramData\BOINC`), which is not always `C:`.
+/// client (`<drive>:\ProgramData\BOINC`), which is not always `C:`. Candidates
+/// are ranked by real data content rather than drive-letter order.
 pub fn detect_boinc_data_dir() -> String {
     if cfg!(target_os = "windows") {
         let mut candidates: Vec<String> = Vec::new();
 
         if let Some(dir) = registry_data_dir() {
-            if exists_state(&dir) {
-                return dir;
-            }
             candidates.push(dir);
         }
 
@@ -212,15 +241,39 @@ pub fn detect_boinc_data_dir() -> String {
             candidates.push(format!(r"{drive}:\ProgramData\BOINC"));
         }
 
-        for candidate in &candidates {
-            if exists_state(candidate) {
-                return candidate.clone();
+        let mut seen = std::collections::HashSet::new();
+        candidates.retain(|c| seen.insert(c.to_ascii_lowercase()));
+
+        let mut best: Option<(i32, usize, String)> = None;
+        for (idx, candidate) in candidates.iter().enumerate() {
+            let score = data_dir_score(candidate);
+            if score > 0 {
+                eprintln!("Boinc Pulse: candidate {candidate} (score {score})");
+            }
+            if score <= 0 {
+                continue;
+            }
+            let better = match &best {
+                None => true,
+                Some((best_score, best_idx, _)) => {
+                    score > *best_score || (score == *best_score && idx < *best_idx)
+                }
+            };
+            if better {
+                best = Some((score, idx, candidate.clone()));
             }
         }
-        return candidates
+
+        if let Some((score, _, dir)) = best {
+            eprintln!("Boinc Pulse: data directory {} (score {score})", dir);
+            return dir;
+        }
+        let fallback = candidates
             .first()
             .cloned()
             .unwrap_or_else(|| r"C:\ProgramData\BOINC".to_string());
+        eprintln!("Boinc Pulse: no existing BOINC data found, using {fallback}");
+        return fallback;
     }
 
     if cfg!(target_os = "macos") {
