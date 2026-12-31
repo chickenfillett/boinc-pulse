@@ -120,46 +120,44 @@ describe("StatisticsView keyboard shortcuts", () => {
     );
   });
 
-  it("shows project names (not raw URLs) in the all-projects legend", async () => {
+  it("shows project names (not raw URLs) in the project breakdown", async () => {
     const projectsStore = useProjectsStore();
     projectsStore.projects = [
       {
         master_url: "https://example.com/",
         project_name: "Example Project",
+        user_total_credit: 1234,
+        njobs_success: 5,
       } as never,
     ];
-
-    pressKey("2");
     await wrapper.vm.$nextTick();
 
-    const legend = wrapper.find(".project-legend");
-    expect(legend.exists()).toBe(true);
-    expect(legend.text()).toContain("Example Project");
-    expect(legend.text()).not.toContain("https://example.com/");
+    const detail = wrapper.find(".project-detail");
+    expect(detail.exists()).toBe(true);
+    expect(detail.text()).toContain("Example Project");
+    expect(detail.text()).not.toContain("https://example.com/");
   });
 
   it("key u toggles user actor off then on", async () => {
+    const userBtn = () => wrapper.findAll(".series-btn")[0];
     pressKey("u");
     await wrapper.vm.$nextTick();
-    const userCheckbox = wrapper.findAll(".series-toggle input")[0]
-      .element as HTMLInputElement;
-    expect(userCheckbox.checked).toBe(false);
+    expect(userBtn().classes()).toContain("off");
 
     pressKey("u");
     await wrapper.vm.$nextTick();
-    expect(userCheckbox.checked).toBe(true);
+    expect(userBtn().classes()).not.toContain("off");
   });
 
   it("key h toggles host actor off then on", async () => {
+    const hostBtn = () => wrapper.findAll(".series-btn")[1];
     pressKey("h");
     await wrapper.vm.$nextTick();
-    const hostCheckbox = wrapper.findAll(".series-toggle input")[1]
-      .element as HTMLInputElement;
-    expect(hostCheckbox.checked).toBe(false);
+    expect(hostBtn().classes()).toContain("off");
 
     pressKey("h");
     await wrapper.vm.$nextTick();
-    expect(hostCheckbox.checked).toBe(true);
+    expect(hostBtn().classes()).not.toContain("off");
   });
 
   it("does not toggle when only one actor remains", async () => {
@@ -167,9 +165,7 @@ describe("StatisticsView keyboard shortcuts", () => {
     await wrapper.vm.$nextTick();
     pressKey("u");
     await wrapper.vm.$nextTick();
-    const userCheckbox = wrapper.findAll(".series-toggle input")[0]
-      .element as HTMLInputElement;
-    expect(userCheckbox.checked).toBe(true);
+    expect(wrapper.findAll(".series-btn")[0].classes()).not.toContain("off");
   });
 
   it("ignores shortcuts when focus is on a select element", async () => {
@@ -183,15 +179,11 @@ describe("StatisticsView keyboard shortcuts", () => {
 
     pressKey("u", select);
     await wrapper.vm.$nextTick();
-    const userCheckbox = wrapper.findAll(".series-toggle input")[0]
-      .element as HTMLInputElement;
-    expect(userCheckbox.checked).toBe(true);
+    expect(wrapper.findAll(".series-btn")[0].classes()).not.toContain("off");
 
     pressKey("h", select);
     await wrapper.vm.$nextTick();
-    const hostCheckbox = wrapper.findAll(".series-toggle input")[1]
-      .element as HTMLInputElement;
-    expect(hostCheckbox.checked).toBe(true);
+    expect(wrapper.findAll(".series-btn")[1].classes()).not.toContain("off");
   });
 
   it("ignores shortcuts when focus is on an input element", async () => {
@@ -204,8 +196,6 @@ describe("StatisticsView keyboard shortcuts", () => {
 
     pressKey("u", input);
     await wrapper.vm.$nextTick();
-    const userCheckbox = wrapper.findAll(".series-toggle input")[0]
-      .element as HTMLInputElement;
-    expect(userCheckbox.checked).toBe(true);
+    expect(wrapper.findAll(".series-btn")[0].classes()).not.toContain("off");
   });
 });

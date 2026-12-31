@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useStatisticsStore } from "../stores/statistics";
 import { useProjectsStore } from "../stores/projects";
 import { useHistoryStore } from "../stores/history";
-import type { DailyStats } from "../types/boinc";
-import PageHeader from "../components/PageHeader.vue";
+import type { DailyStats, ProjectStatistics } from "../types/boinc";
 import EmptyState from "../components/EmptyState.vue";
 import StatisticsChart from "../components/StatisticsChart.vue";
 import AppSelect from "../components/AppSelect.vue";
 import { onKeyStroke } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
-import { SERIES_COLORS, CHART_PALETTE } from "../constants/chartColors";
+import { SERIES_COLORS } from "../constants/chartColors";
 import { canonicalProjectName } from "../utils/projectInfo";
 import { formatCreditParts } from "../utils/format";
 
@@ -36,7 +35,6 @@ const RANGE_LABELS: { key: RangeKey; labelKey: string }[] = [
 ];
 
 const actorColors = SERIES_COLORS;
-
 const enabledActors = ref<Set<string>>(new Set(["user", "host"]));
 
 function toggleActor(actor: string) {
@@ -87,12 +85,8 @@ function localDayToUnix(day: string): number {
   return new Date(y, m - 1, d).getTime() / 1000;
 }
 
-/**
- * Local SQLite history, reshaped into the same DailyStats structure BOINC's
- * server-side statistics use. It takes over once there are 2+ recorded days;
- * until then the existing server statistics remain the fallback.
- */
-const localProjectStats = computed(() =>
+/** 本地 SQLite 历史，转换成与 BOINC 服务端统计一致的 DailyStats 结构。 */
+const localProjectStats = computed<ProjectStatistics[]>(() =>
   historyStore.projects
     .filter((p) => p.daily.length > 0)
     .map((p) => ({
@@ -119,27 +113,40 @@ const usingLocalHistory = computed(
   () => localDayCount.value >= 2 && localProjectStats.value.length > 0,
 );
 
-const sourceStats = computed(() =>
-  usingLocalHistory.value ? localProjectStats.value : store.projectStats,
-);
-
-const projectOptions = computed(() =>
-  sourceStats.value
-    .filter((p) => hasRecentActivity(p.daily_statistics))
-    .map((p) => ({
-      value: p.master_url,
-      label: projectLabel(p.master_url),
-    })),
-);
-
-const activeProject = computed(() => {
-  if (!selectedProjectUrl.value && projectOptions.value.length > 0) {
-    selectedProjectUrl.value = projectOptions.value[0].value;
-  }
-  return sourceStats.value.find(
-    (p) => p.master_url === selectedProjectUrl.value,
-  );
+/** RPC 历史优先；RPC 无数据时自动回退到本地 SQLite 历史。 */
+const sourceStats = computed<ProjectStatistics[]>(() => {
+  if (store.projectStats.length > 0) return store.projectStats;
+  if (usingLocalHistory.value) return localProjectStats.value;
+  return [];
 });
+
+const projectOptions = computed(() => {
+  const active = sourceStats.value.filter((p) =>
+    hasRecentActivity(p.daily_statistics),
+  );
+  const list = active.length > 0 ? active : sourceStats.value;
+  return list.map((p) => ({
+    value: p.master_url,
+    label: projectLabel(p.master_url),
+  }));
+});
+
+// 保持选中项目始终有效，避免在 computed 内写 ref。
+watch(
+  projectOptions,
+  (options) => {
+    if (options.length === 0) {
+      selectedProjectUrl.value = "";
+    } else if (!options.some((o) => o.value === selectedProjectUrl.value)) {
+      selectedProjectUrl.value = options[0].value;
+    }
+  },
+  { immediate: true },
+);
+
+const activeProject = computed(() =>
+  sourceStats.value.find((p) => p.master_url === selectedProjectUrl.value),
+);
 
 function mergeAllProjects(): DailyStats[] {
   const dayMap = new Map<number, DailyStats>();
@@ -159,32 +166,43 @@ function mergeAllProjects(): DailyStats[] {
   return Array.from(dayMap.values()).sort((a, b) => a.day - b.day);
 }
 
-const chartData = computed(() => {
-  if (sourceStats.value.length === 0) return null;
-
+const chartData = computed<DailyStats[]>(() => {
+  if (sourceStats.value.length === 0) return [];
   if (viewMode.value === "single") {
-    if (!activeProject.value) return null;
-    const stats = activeProject.value.daily_statistics;
-    return stats.length === 0 ? null : stats;
+    return activeProject.value?.daily_statistics ?? [];
   }
-  const stats = mergeAllProjects();
-  return stats.length === 0 ? null : stats;
+  return mergeAllProjects();
 });
 
-/** 当前区间汇总，便于小窗口一眼看到完整数据。 */
+/** 实际用于区间汇总的数据：曲线为空时退回项目实时积分。 */
+const summaryRows = computed<DailyStats[]>(() =>
+  chartData.value.length > 0
+    ? chartData.value
+    : sourceStats.value.flatMap((p) => p.daily_statistics),
+);
+
 const rangeGain = computed(() => {
-  const rows = chartData.value ?? [];
-  if (rows.length < 2) return 0;
+  const rows = summaryRows.value;
+  if (rows.length < 2) {
+    return projectRows.value.reduce((sum, r) => sum + r.total, 0);
+  }
   const first = rows[0];
   const last = rows[rows.length - 1];
   return Math.max(0, last.user_total_credit - first.user_total_credit);
 });
 
 const rangeAvg = computed(() => {
-  const rows = chartData.value ?? [];
-  return rows.length > 0 ? rangeGain.value / rows.length : 0;
+  const rows = chartData.value;
+  if (rows.length < 2) {
+    return projectsStore.projects.reduce(
+      (sum, p) => sum + (p.user_expavg_credit ?? 0),
+      0,
+    );
+  }
+  return rangeGain.value / (rows.length - 1);
 });
 
+/** 项目实时积分明细：只要已连接 BOINC 就一定有内容，保证统计页绝不空白。 */
 const projectRows = computed(() =>
   [...projectsStore.projects]
     .sort((a, b) => (b.user_total_credit ?? 0) - (a.user_total_credit ?? 0))
@@ -198,25 +216,28 @@ const projectRows = computed(() =>
     })),
 );
 
-/** 全部模式下参与合并的项目及其配色，用于图例展示。 */
-const projectLegend = computed(() => {
-  if (viewMode.value !== "all") return [];
-  return sourceStats.value
-    .filter((p) => p.daily_statistics.length > 0)
-    .map((p, index) => ({
-      label: projectLabel(p.master_url),
-      color: CHART_PALETTE[index % CHART_PALETTE.length],
-    }));
-});
+const hasData = computed(
+  () =>
+    projectRows.value.length > 0 ||
+    sourceStats.value.length > 0 ||
+    (historyStore.overview?.total_days ?? 0) > 0,
+);
 
-onMounted(() => {
+const isInitialLoading = computed(
+  () =>
+    !hasData.value &&
+    (store.loading || historyStore.loading || !historyStore.loaded),
+);
+
+const history = computed(() => historyStore.overview);
+
+function refresh() {
   store.fetchStatistics();
   void historyStore.fetchAll(0);
-});
+  void projectsStore.fetchProjects();
+}
 
-onUnmounted(() => {
-  // nothing to clean up
-});
+onMounted(refresh);
 
 // Keyboard shortcuts
 function isTypingInInput(e: KeyboardEvent): boolean {
@@ -252,126 +273,84 @@ onKeyStroke("h", (e) => {
 
 <template>
   <div class="statistics-view">
-    <PageHeader />
-
-    <section
-      v-if="historyStore.overview && historyStore.overview.total_days > 0"
-      class="history-summary glass"
-    >
-      <header class="history-summary-head">
-        <span class="history-summary-title">{{ $t("statistics.history.title") }}</span>
-      </header>
-      <div class="history-summary-grid">
-        <div class="history-stat">
-          <span>{{ $t("statistics.history.recordedDays") }}</span>
-          <strong>{{ historyStore.overview.total_days }}</strong>
-        </div>
-        <div class="history-stat">
-          <span>{{ $t("statistics.history.totalGained") }}</span>
-          <strong>
-            {{ formatCreditParts(historyStore.overview.total_gained, locale).value
-            }}<em>{{ formatCreditParts(historyStore.overview.total_gained, locale).unit }}</em>
-          </strong>
-        </div>
-        <div class="history-stat">
-          <span>{{ $t("statistics.history.avgDaily") }}</span>
-          <strong>
-            {{ formatCreditParts(historyStore.overview.avg_daily, locale).value
-            }}<em>{{ formatCreditParts(historyStore.overview.avg_daily, locale).unit }}</em>
-          </strong>
-        </div>
-        <div class="history-stat">
-          <span>{{ $t("statistics.history.completed") }}</span>
-          <strong>{{ historyStore.overview.tasks_completed }}</strong>
-        </div>
-        <div class="history-stat">
-          <span>{{ $t("statistics.history.failed") }}</span>
-          <strong>{{ historyStore.overview.tasks_failed }}</strong>
-        </div>
-      </div>
-    </section>
-
-    <p v-if="store.error" class="error-text">{{ store.error }}</p>
-
-    <div
-      v-if="store.loading && store.projectStats.length === 0"
-      class="loading-text"
-    >
+    <div v-if="isInitialLoading" class="state-line">
       {{ $t("statistics.loading") }}
     </div>
 
     <EmptyState
-      v-else-if="sourceStats.length === 0 && !store.loading && !historyStore.loading"
+      v-else-if="!hasData"
       icon="chart"
       :message="$t('statistics.empty')"
     />
 
     <template v-else>
-      <!-- One compact toolbar: view mode, project, range and actor toggles. -->
+      <!-- 两行紧凑控件：第一行模式与区间，第二行项目与序列 -->
       <div class="controls-bar">
-        <div class="segmented-control">
-          <button
-            :class="['segment', { active: viewMode === 'single' }]"
-            @click="viewMode = 'single'"
-          >
-            {{ $t("statistics.singleProject") }}
-          </button>
-          <button
-            :class="['segment', { active: viewMode === 'all' }]"
-            @click="viewMode = 'all'"
-          >
-            {{ $t("statistics.allProjects") }}
-          </button>
+        <div class="control-row">
+          <div class="segmented-control">
+            <button
+              :class="['segment', { active: viewMode === 'single' }]"
+              @click="viewMode = 'single'"
+            >
+              {{ $t("statistics.singleProject") }}
+            </button>
+            <button
+              :class="['segment', { active: viewMode === 'all' }]"
+              @click="viewMode = 'all'"
+            >
+              {{ $t("statistics.allProjects") }}
+            </button>
+          </div>
+          <div class="range-bar">
+            <button
+              v-for="opt in RANGE_LABELS"
+              :key="opt.key"
+              :class="['segment', { active: range === opt.key }]"
+              @click="range = opt.key"
+            >
+              {{ t(opt.labelKey) }}
+            </button>
+          </div>
         </div>
 
-        <AppSelect
-          v-if="viewMode === 'single'"
-          v-model="selectedProjectUrl"
-          :options="projectOptions"
-          :placeholder="$t('statistics.selectProject')"
-          @open="pickerOpen = true"
-          @close="pickerOpen = false"
-        />
-
-        <div class="range-bar">
-          <button
-            v-for="opt in RANGE_LABELS"
-            :key="opt.key"
-            :class="['segment', { active: range === opt.key }]"
-            @click="range = opt.key"
-          >
-            {{ t(opt.labelKey) }}
-          </button>
-        </div>
-
-        <div class="series-toggles">
-          <label class="series-toggle">
-            <input
-              type="checkbox"
-              :checked="enabledActors.has('user')"
-              @change="toggleActor('user')"
-            />
-            <span
-              class="series-swatch"
-              :style="{ background: actorColors.user }"
-            ></span>
-            <span class="series-label">{{ $t("statistics.user") }}</span>
-          </label>
-          <label class="series-toggle">
-            <input
-              type="checkbox"
-              :checked="enabledActors.has('host')"
-              @change="toggleActor('host')"
-            />
-            <span
-              class="series-swatch"
-              :style="{ background: actorColors.host }"
-            ></span>
-            <span class="series-label">{{ $t("statistics.host") }}</span>
-          </label>
+        <div class="control-row">
+          <AppSelect
+            v-if="viewMode === 'single'"
+            v-model="selectedProjectUrl"
+            :options="projectOptions"
+            :placeholder="$t('statistics.selectProject')"
+            @open="pickerOpen = true"
+            @close="pickerOpen = false"
+          />
+          <div v-else class="row-label">{{ $t("statistics.allProjects") }}</div>
+          <div class="series-toggles">
+            <button
+              type="button"
+              :class="['series-btn', { off: !enabledActors.has('user') }]"
+              @click="toggleActor('user')"
+            >
+              <span
+                class="series-swatch"
+                :style="{ background: actorColors.user }"
+              ></span>
+              {{ $t("statistics.user") }}
+            </button>
+            <button
+              type="button"
+              :class="['series-btn', { off: !enabledActors.has('host') }]"
+              @click="toggleActor('host')"
+            >
+              <span
+                class="series-swatch"
+                :style="{ background: actorColors.host }"
+              ></span>
+              {{ $t("statistics.host") }}
+            </button>
+          </div>
         </div>
       </div>
 
+      <!-- 核心汇总：始终有真实数值 -->
       <div class="stats-strip glass">
         <div class="strip-stat">
           <span>{{ $t("statistics.strip.gain") }}</span>
@@ -387,48 +366,88 @@ onKeyStroke("h", (e) => {
         </div>
         <div class="strip-stat">
           <span>{{ $t("statistics.strip.projects") }}</span>
-          <strong>{{ projectRows.length }}</strong>
+          <strong>{{ projectRows.length || projectOptions.length }}</strong>
         </div>
       </div>
 
-      <!-- Project legend in "all" mode -->
-      <div v-if="viewMode === 'all' && projectLegend.length > 0" class="project-legend">
-        <span v-for="item in projectLegend" :key="item.label" class="project-legend-item">
-          <span class="series-swatch" :style="{ background: item.color }"></span>
-          {{ item.label }}
-        </span>
-      </div>
+      <p v-if="store.error || historyStore.error" class="error-line">
+        <span>{{ store.error || historyStore.error }}</span>
+        <button type="button" @click="refresh">{{ $t("common.retry") }}</button>
+      </p>
 
-      <!-- Both charts share the same range -->
-      <template v-if="chartData">
-        <StatisticsChart
-          :data="chartData"
-          :title="$t('statistics.totalCredit')"
-          :enabled-series="enabledTotalSeries"
-          :range="range"
-          mode="delta"
-        />
-        <StatisticsChart
-          :data="chartData"
-          :title="$t('statistics.avgCredit')"
-          :enabled-series="enabledAvgSeries"
-          :range="range"
-          mode="line"
-        />
-      </template>
+      <!-- 主图：有历史曲线时展示；无曲线时不留空白，下方明细继续展示 -->
+      <StatisticsChart
+        v-if="chartData.length > 0"
+        :data="chartData"
+        :title="$t('statistics.totalCredit')"
+        :enabled-series="enabledTotalSeries"
+        :range="range"
+        mode="delta"
+      />
 
+      <!-- 项目积分明细：点击一行即可切换单项目视图 -->
       <section v-if="projectRows.length > 0" class="project-detail glass">
         <header class="detail-head">
           <span>{{ $t("statistics.detail.title") }}</span>
           <span>{{ $t("statistics.detail.tasks") }}</span>
         </header>
         <ul class="detail-list">
-          <li v-for="row in projectRows" :key="row.url" class="detail-row">
+          <li
+            v-for="row in projectRows"
+            :key="row.url"
+            class="detail-row"
+            :class="{ selected: viewMode === 'single' && row.url === selectedProjectUrl }"
+            @click="
+              selectedProjectUrl = row.url;
+              viewMode = 'single';
+            "
+          >
             <span class="detail-name" :title="row.name">{{ row.name }}</span>
-            <span class="detail-total">{{ formatCreditParts(row.total, locale).value }}<em>{{ formatCreditParts(row.total, locale).unit }}</em></span>
+            <span class="detail-total">
+              {{ formatCreditParts(row.total, locale).value }}<em>{{ formatCreditParts(row.total, locale).unit }}</em>
+            </span>
             <span class="detail-tasks">{{ row.tasks.toLocaleString(locale) }}</span>
           </li>
         </ul>
+      </section>
+
+      <!-- 第二张图放在明细之后，仅数据充足时显示，避免挤占首屏 -->
+      <StatisticsChart
+        v-if="chartData.length >= 3"
+        :data="chartData"
+        :title="$t('statistics.avgCredit')"
+        :enabled-series="enabledAvgSeries"
+        :range="range"
+        mode="line"
+      />
+
+      <!-- 本地历史摘要：紧凑两列，置于末尾 -->
+      <section v-if="history && history.total_days > 0" class="history-summary glass">
+        <header class="history-summary-head">
+          <span>{{ $t("statistics.history.title") }}</span>
+        </header>
+        <div class="history-summary-grid">
+          <div class="history-stat">
+            <span>{{ $t("statistics.history.recordedDays") }}</span>
+            <strong>{{ history.total_days }}</strong>
+          </div>
+          <div class="history-stat">
+            <span>{{ $t("statistics.history.totalGained") }}</span>
+            <strong>
+              {{ formatCreditParts(history.total_gained, locale).value }}<em>{{ formatCreditParts(history.total_gained, locale).unit }}</em>
+            </strong>
+          </div>
+          <div class="history-stat">
+            <span>{{ $t("statistics.history.avgDaily") }}</span>
+            <strong>
+              {{ formatCreditParts(history.avg_daily, locale).value }}<em>{{ formatCreditParts(history.avg_daily, locale).unit }}</em>
+            </strong>
+          </div>
+          <div class="history-stat">
+            <span>{{ $t("statistics.history.completed") }}</span>
+            <strong>{{ history.tasks_completed }}</strong>
+          </div>
+        </div>
       </section>
     </template>
   </div>
@@ -443,199 +462,128 @@ onKeyStroke("h", (e) => {
   padding: 0 var(--space-lg) var(--space-lg);
 }
 
-.history-summary {
-  flex: none;
-  margin-bottom: var(--space-md);
-  padding: 14px 16px;
-  border-radius: 16px;
+.state-line {
+  padding: 20px 4px;
+  font-size: 12px;
+  color: var(--color-text-tertiary);
 }
 
-.history-summary-head {
-  margin-bottom: 10px;
-}
-
-.history-summary-title {
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.history-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.history-stat {
+.error-line {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.history-stat span {
-  font-size: var(--font-size-xs);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 11px;
   color: var(--color-text-secondary);
 }
 
-.history-stat strong {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.history-stat em {
-  margin-left: 2px;
-  font-style: normal;
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  color: var(--color-text-secondary);
-}
-
-@media (max-width: 720px) {
-  .history-summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.error-text {
-  color: var(--color-danger);
-  font-size: var(--font-size-md);
-}
-
-.loading-text {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
-  padding: var(--space-xl) 0;
+.error-line button {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-size: 11px;
+  cursor: pointer;
 }
 
 .controls-bar {
   display: flex;
+  flex-direction: column;
+  gap: 6px;
   flex: none;
+  margin-bottom: 8px;
+}
+
+.control-row {
+  display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: var(--space-md);
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: thin;
+  gap: 6px;
+  min-width: 0;
 }
 
 .controls-bar :deep(.app-select) {
-  flex: 0 1 170px;
-  min-width: 132px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.segmented-control {
+.row-label {
+  flex: 1 1 auto;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.segmented-control,
+.range-bar {
   display: inline-flex;
-  flex-shrink: 0;
-  flex-wrap: nowrap;
+  flex: none;
   background: var(--color-bg-tertiary);
   border-radius: var(--radius-md);
   padding: 2px;
 }
 
+.range-bar {
+  margin-left: auto;
+}
+
 .segment {
-  padding: 5px 12px;
+  padding: 5px 10px;
   border: none;
   background: transparent;
-  font-size: var(--font-size-sm);
+  font-size: 11px;
   color: var(--color-text-secondary);
   cursor: pointer;
   border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .segment.active {
   background: var(--color-bg);
   color: var(--color-text-primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.segment:hover:not(.active) {
-  color: var(--color-text-primary);
-}
-
-.range-bar {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-self: center;
-  background: var(--color-bg-tertiary);
-  border-radius: var(--radius-md);
-  padding: 2px;
-}
-
-.project-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-bottom: var(--space-sm);
-}
-
-.project-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
 }
 
 .series-toggles {
   display: flex;
-  flex-shrink: 0;
+  flex: none;
   align-items: center;
-  align-self: center;
-  gap: 14px;
-  padding: 6px 14px;
-  flex-wrap: nowrap;
-  border-radius: 999px;
-  background: rgba(24, 24, 28, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-saturate));
-  backdrop-filter: blur(16px) saturate(var(--glass-saturate));
+  gap: 8px;
 }
 
-.series-toggle {
-  display: flex;
+.series-btn {
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  font-size: var(--font-size-md);
+  gap: 5px;
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  font-size: 11px;
   color: var(--color-text-secondary);
   cursor: pointer;
-  user-select: none;
 }
 
-.series-toggle input {
-  display: none;
+.series-btn.off {
+  opacity: 0.4;
 }
 
 .series-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-}
-
-.series-label {
-  font-weight: 500;
-}
-
-.series-toggle:has(input:not(:checked)) .series-swatch {
-  opacity: 0.3;
-}
-
-.series-toggle:has(input:not(:checked)) .series-label {
-  opacity: 0.5;
-  text-decoration: line-through;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
 }
 
 .stats-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding: 10px 14px;
-  margin-bottom: 10px;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
   border-radius: 14px;
 }
 
@@ -649,13 +597,15 @@ onKeyStroke("h", (e) => {
 .strip-stat span {
   font-size: 10.5px;
   color: var(--color-text-tertiary);
+  white-space: nowrap;
 }
 
 .strip-stat strong {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
+  white-space: nowrap;
 }
 
 .strip-stat em {
@@ -667,8 +617,8 @@ onKeyStroke("h", (e) => {
 }
 
 .project-detail {
-  padding: 10px 14px 12px;
-  margin-top: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
   border-radius: 14px;
 }
 
@@ -687,17 +637,28 @@ onKeyStroke("h", (e) => {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .detail-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 56px;
+  grid-template-columns: minmax(0, 1fr) auto 52px;
   align-items: center;
   gap: 8px;
-  min-height: 22px;
+  min-height: 26px;
+  padding: 0 4px;
+  border-radius: 6px;
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.detail-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.detail-row.selected {
+  background: rgba(34, 211, 238, 0.08);
 }
 
 .detail-name {
@@ -710,6 +671,7 @@ onKeyStroke("h", (e) => {
 .detail-total {
   color: var(--color-text-primary);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .detail-total em {
@@ -725,63 +687,66 @@ onKeyStroke("h", (e) => {
   color: var(--color-text-tertiary);
 }
 
-@media (max-width: 899px) {
+.history-summary {
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+
+.history-summary-head {
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+.history-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.history-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.history-stat span {
+  font-size: 10.5px;
+  color: var(--color-text-tertiary);
+}
+
+.history-stat strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-stat em {
+  margin-left: 2px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 900px) {
   .statistics-view {
-    padding: 0 8px 10px;
+    padding: 0 var(--space-lg) var(--space-lg);
   }
 
-  .history-summary {
-    padding: 10px 12px;
-    margin-bottom: 8px;
-  }
-
-  .history-summary-head {
-    margin-bottom: 6px;
-  }
-
-  .history-summary-title {
-    font-size: 12px;
-  }
-
-  .history-stat strong {
-    font-size: 15px;
-  }
-
-  .controls-bar {
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
-    overflow-x: visible;
-  }
-
-  .controls-bar :deep(.app-select) {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
-  .segment {
-    padding: 4px 8px;
-    font-size: 11px;
-  }
-
-  .series-toggles {
-    gap: 10px;
-    padding: 4px 10px;
-    margin-left: auto;
-  }
-
-  .series-toggle {
-    font-size: 11px;
-  }
-
-  .stats-strip {
-    padding: 8px 12px;
-    margin-bottom: 8px;
+  .history-summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .strip-stat strong {
-    font-size: 14px;
+    font-size: 18px;
+  }
+
+  .segment {
+    padding: 6px 12px;
+    font-size: 12px;
   }
 }
-
 </style>

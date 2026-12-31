@@ -1002,7 +1002,8 @@
   },
   "common": {
     "close": "Close",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "retry": "Retry"
   },
   "history": {
     "oldTasks": "Task history",

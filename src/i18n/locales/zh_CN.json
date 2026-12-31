@@ -1007,7 +1007,8 @@
   },
   "common": {
     "close": "关闭",
-    "loading": "加载中…"
+    "loading": "加载中…",
+    "retry": "重试"
   },
   "history": {
     "oldTasks": "历史任务",
