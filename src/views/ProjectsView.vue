@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, h, inject, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { FolderUp, Plus, SlidersHorizontal, UserRound } from "lucide-vue-next";
 import { useProjectsStore } from "../stores/projects";
 import { RPC_REASON, type Project } from "../types/boinc";
 import ConfirmDialog from "../components/ConfirmDialog.vue";
@@ -644,6 +645,25 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
 
 <template>
   <div class="projects-view" @click="selectedUrls = new Set()">
+    <div class="compact-actions" @click.stop>
+      <button type="button" class="compact-action primary" @click="openAttachWizard">
+        <Plus :size="14" :stroke-width="2" />
+        <span>{{ $t("sidebar.addProject") }}</span>
+      </button>
+      <button type="button" class="compact-action" @click="attachProjectFromFile">
+        <FolderUp :size="14" :stroke-width="1.7" />
+        <span>{{ $t("projects.attachFileShort") }}</span>
+      </button>
+      <button type="button" class="compact-action" @click="openAcctMgr">
+        <UserRound :size="14" :stroke-width="1.7" />
+        <span>{{ $t("sidebar.accountManagerShort") }}</span>
+      </button>
+      <button type="button" class="compact-action" @click="showColumnDialog = true">
+        <SlidersHorizontal :size="14" :stroke-width="1.7" />
+        <span>{{ $t("projects.customizeColumnsShort") }}</span>
+      </button>
+    </div>
+
     <div class="content-row">
       <div class="content-main">
         <p v-if="store.error" class="error">{{ store.error }}</p>
@@ -1279,6 +1299,10 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
   opacity: 0;
 }
 
+.compact-actions {
+  display: none;
+}
+
 .fab-group {
   position: absolute;
   right: 22px;
@@ -1394,11 +1418,49 @@ onKeyStroke(["Delete", "Backspace"], (e) => {
   .projects-view :deep(.data-table .col-team) {
     display: none;
   }
+
+  /* Compact: inline action strip instead of floating circular buttons
+     that float over the middle of the list in small windows. */
   .fab-group {
-    right: 14px;
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    display: none;
+  }
+
+  .compact-actions {
+    display: flex;
+    flex: none;
     gap: 6px;
-    padding: 5px;
+    padding: 8px 12px 4px;
+  }
+
+  .compact-action {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 6px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-text-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .compact-action.primary {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  .compact-action:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--color-text-primary);
   }
 }
 

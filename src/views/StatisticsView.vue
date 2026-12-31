@@ -171,6 +171,33 @@ const chartData = computed(() => {
   return stats.length === 0 ? null : stats;
 });
 
+/** 当前区间汇总，便于小窗口一眼看到完整数据。 */
+const rangeGain = computed(() => {
+  const rows = chartData.value ?? [];
+  if (rows.length < 2) return 0;
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  return Math.max(0, last.user_total_credit - first.user_total_credit);
+});
+
+const rangeAvg = computed(() => {
+  const rows = chartData.value ?? [];
+  return rows.length > 0 ? rangeGain.value / rows.length : 0;
+});
+
+const projectRows = computed(() =>
+  [...projectsStore.projects]
+    .sort((a, b) => (b.user_total_credit ?? 0) - (a.user_total_credit ?? 0))
+    .map((p) => ({
+      url: p.master_url,
+      name: projectLabel(p.master_url),
+      total: p.user_total_credit ?? 0,
+      host: p.host_total_credit ?? 0,
+      expavg: p.user_expavg_credit ?? 0,
+      tasks: p.njobs_success ?? 0,
+    })),
+);
+
 /** 全部模式下参与合并的项目及其配色，用于图例展示。 */
 const projectLegend = computed(() => {
   if (viewMode.value !== "all") return [];
@@ -345,6 +372,25 @@ onKeyStroke("h", (e) => {
         </div>
       </div>
 
+      <div class="stats-strip glass">
+        <div class="strip-stat">
+          <span>{{ $t("statistics.strip.gain") }}</span>
+          <strong>
+            {{ formatCreditParts(rangeGain, locale).value }}<em>{{ formatCreditParts(rangeGain, locale).unit }}</em>
+          </strong>
+        </div>
+        <div class="strip-stat">
+          <span>{{ $t("statistics.strip.avg") }}</span>
+          <strong>
+            {{ formatCreditParts(rangeAvg, locale).value }}<em>{{ formatCreditParts(rangeAvg, locale).unit }}</em>
+          </strong>
+        </div>
+        <div class="strip-stat">
+          <span>{{ $t("statistics.strip.projects") }}</span>
+          <strong>{{ projectRows.length }}</strong>
+        </div>
+      </div>
+
       <!-- Project legend in "all" mode -->
       <div v-if="viewMode === 'all' && projectLegend.length > 0" class="project-legend">
         <span v-for="item in projectLegend" :key="item.label" class="project-legend-item">
@@ -370,6 +416,20 @@ onKeyStroke("h", (e) => {
           mode="line"
         />
       </template>
+
+      <section v-if="projectRows.length > 0" class="project-detail glass">
+        <header class="detail-head">
+          <span>{{ $t("statistics.detail.title") }}</span>
+          <span>{{ $t("statistics.detail.tasks") }}</span>
+        </header>
+        <ul class="detail-list">
+          <li v-for="row in projectRows" :key="row.url" class="detail-row">
+            <span class="detail-name" :title="row.name">{{ row.name }}</span>
+            <span class="detail-total">{{ formatCreditParts(row.total, locale).value }}<em>{{ formatCreditParts(row.total, locale).unit }}</em></span>
+            <span class="detail-tasks">{{ row.tasks.toLocaleString(locale) }}</span>
+          </li>
+        </ul>
+      </section>
     </template>
   </div>
 </template>
@@ -568,6 +628,160 @@ onKeyStroke("h", (e) => {
 .series-toggle:has(input:not(:checked)) .series-label {
   opacity: 0.5;
   text-decoration: line-through;
+}
+
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+}
+
+.strip-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.strip-stat span {
+  font-size: 10.5px;
+  color: var(--color-text-tertiary);
+}
+
+.strip-stat strong {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.strip-stat em {
+  margin-left: 2px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.project-detail {
+  padding: 10px 14px 12px;
+  margin-top: 10px;
+  border-radius: 14px;
+}
+
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+}
+
+.detail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 56px;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.detail-total {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.detail-total em {
+  margin-left: 2px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+
+.detail-tasks {
+  text-align: right;
+  color: var(--color-text-tertiary);
+}
+
+@media (max-width: 899px) {
+  .statistics-view {
+    padding: 0 8px 10px;
+  }
+
+  .history-summary {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+
+  .history-summary-head {
+    margin-bottom: 6px;
+  }
+
+  .history-summary-title {
+    font-size: 12px;
+  }
+
+  .history-stat strong {
+    font-size: 15px;
+  }
+
+  .controls-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+    overflow-x: visible;
+  }
+
+  .controls-bar :deep(.app-select) {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .segment {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .series-toggles {
+    gap: 10px;
+    padding: 4px 10px;
+    margin-left: auto;
+  }
+
+  .series-toggle {
+    font-size: 11px;
+  }
+
+  .stats-strip {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+
+  .strip-stat strong {
+    font-size: 14px;
+  }
 }
 
 </style>

@@ -891,68 +891,69 @@ const trendLatest = computed(() => {
 
 @media (max-width: 899px) {
   .overview {
-    padding: 12px 12px 16px;
+    padding: 8px 8px 12px;
   }
 
   .overview-grid {
-    gap: 10px;
+    gap: 8px;
   }
 
   .hero {
-    gap: 14px;
-    padding: 17px 18px 18px;
+    gap: 9px;
+    padding: 12px 14px 13px;
   }
 
   .hero-copy {
-    gap: 10px;
+    gap: 8px;
   }
 
   .hero-summary {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .task-list,
   .task-list.dense {
     grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
+    gap: 5px;
   }
 
   .task-row {
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr) 56px 32px;
-    gap: 8px;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) 44px 30px;
+    gap: 6px;
+    min-height: 22px;
   }
 
   .task-project {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 
   .task-name {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 
   .task-bar {
-    height: 3px;
+    height: 2px;
   }
 
   .hero-project {
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .hero-task {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .hero-empty {
-    padding: 15px 18px;
+    padding: 11px 14px;
   }
 
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 2px 0;
+    padding: 0;
   }
 
   .metric {
-    padding: 14px 16px;
+    padding: 10px 12px;
   }
 
   .metric:nth-child(odd)::before {
@@ -964,40 +965,52 @@ const trendLatest = computed(() => {
   }
 
   .metric-value {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .contribution {
-    padding: 16px 18px 18px;
+    padding: 11px 14px 12px;
   }
 
   .contrib-list {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 5px;
   }
 
   .share,
   .trend {
     grid-column: span 12;
-    padding: 16px 18px 18px;
+    padding: 11px 14px 12px;
   }
 
   .share-list {
-    gap: 13px;
+    gap: 8px;
+  }
+
+  .share-track {
+    height: 4px;
   }
 
   .trend-chart {
-    min-height: 74px;
+    min-height: 52px;
   }
 }
 
 @media (max-width: 480px) {
   .metric-value {
-    font-size: 22px;
+    font-size: 18px;
   }
 
   .metric {
-    padding: 13px 14px;
+    padding: 9px 10px;
+  }
+
+  .metric-label {
+    font-size: 10.5px;
+  }
+
+  .card-head {
+    margin-bottom: 8px;
   }
 }
 </style>

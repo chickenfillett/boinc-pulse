@@ -79,7 +79,9 @@ const isDelta = computed(() => props.mode === "delta");
 
 const PAD = { top: 12, right: 10, bottom: 22, left: 40 };
 const svgWidth = computed(() => Math.max(200, measuredWidth.value));
-const svgHeight = computed(() => props.height);
+const svgHeight = computed(() =>
+  measuredWidth.value < 420 ? Math.min(props.height, 140) : props.height,
+);
 const plotW = computed(() => svgWidth.value - PAD.left - PAD.right);
 const plotH = computed(() => svgHeight.value - PAD.top - PAD.bottom);
 

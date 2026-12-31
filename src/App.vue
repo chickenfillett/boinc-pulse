@@ -415,13 +415,6 @@ function handleKeepBoth() {
   onboardingResolver?.();
 }
 
-function cancelAutoConnect() {
-  autoConnectCancelled = true;
-  initializing.value = false;
-  startupError.value = t("app.startup.connectFailed");
-  router.replace("/");
-}
-
 async function retryAutoConnect() {
   autoConnectCancelled = false;
   initializing.value = true;
@@ -737,21 +730,16 @@ watch(
 
 <template>
   <div v-if="initializing" class="loading-screen">
-    <div class="ambient-bg" aria-hidden="true"></div>
-    <div class="loading-content glass">
+    <div class="loading-content">
       <img
         class="loading-logo"
         src="/icon-dark.png"
         alt="BOINC Pulse"
-        width="72"
-        height="72"
+        width="32"
+        height="32"
       />
-      <span class="loading-app-title">BOINC Pulse</span>
-      <div class="loading-spinner"></div>
       <span class="loading-text">{{ loadingStatus }}</span>
-      <button class="btn loading-cancel" @click="cancelAutoConnect">
-        {{ $t("app.loading.cancel") }}
-      </button>
+      <div class="loading-spinner"></div>
     </div>
   </div>
   <div
@@ -1220,38 +1208,16 @@ select {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  /* Monochrome backdrop: white at the top-left melting into black at the
-     bottom-right, overlaid with a soft silver haze. Pure CSS, no bitmaps. */
+  /* Near-black backdrop: subtle depth without bright bands or haze. */
   background:
-    radial-gradient(820px 620px at 4% -6%, rgba(255, 255, 255, 0.5), transparent 64%),
-    radial-gradient(820px 660px at 102% 104%, rgba(0, 0, 0, 0.92), transparent 62%),
-    linear-gradient(
-      135deg,
-      #c6c6c9 0%,
-      #acacb0 16%,
-      #858589 36%,
-      #565659 56%,
-      #2c2c30 76%,
-      #111113 91%,
-      #040405 100%
-    );
+    radial-gradient(620px 420px at 12% 0%, rgba(255, 255, 255, 0.05), transparent 68%),
+    radial-gradient(680px 520px at 100% 100%, rgba(0, 0, 0, 0.85), transparent 64%),
+    linear-gradient(160deg, #0b0b0d 0%, #070708 45%, #030304 100%);
 }
 
-.ambient-bg::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  background:
-    radial-gradient(closest-side at 30% 34%, rgba(255, 255, 255, 0.15), transparent 72%),
-    radial-gradient(closest-side at 74% 62%, rgba(0, 0, 0, 0.34), transparent 72%);
-  filter: blur(42px);
-}
-
+.ambient-bg::before,
 .ambient-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 46% 40%, transparent 50%, rgba(0, 0, 0, 0.42) 100%);
+  display: none;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -1742,6 +1708,7 @@ select {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  background: #000000;
 }
 
 .loading-content {
@@ -1750,40 +1717,29 @@ select {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 40px 48px;
-  border-radius: 28px;
+  gap: 12px;
+  padding: 16px 24px;
 }
 
 .loading-logo {
-  width: 72px;
-  height: 72px;
-}
-
-.loading-app-title {
-  font-weight: 300;
-  font-size: 24px;
-  letter-spacing: 0.02em;
-  color: var(--color-text-primary);
+  width: 32px;
+  height: 32px;
+  opacity: 0.85;
 }
 
 .loading-spinner {
-  width: 24px;
-  height: 24px;
-  border: 2px solid rgba(255, 255, 255, 0.14);
-  border-top-color: var(--color-accent);
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.75);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
 .loading-text {
-  font-size: var(--font-size-sm);
+  font-size: 12px;
+  letter-spacing: 0.02em;
   color: var(--color-text-tertiary);
-}
-
-.loading-cancel {
-  margin-top: 4px;
-  padding: 6px 24px;
 }
 
 .startup-error {
@@ -1996,47 +1952,31 @@ select {
   }
 
   .app.has-sidebar .main-content {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(54px + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Content dissolves before the bottom edge instead of showing a hard
-     slice of the next card as a rectangle above the glass tab bar. */
-  .page-host {
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      #000 calc(100% - 24px),
-      transparent calc(100% - 6px)
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      #000 calc(100% - 24px),
-      transparent calc(100% - 6px)
-    );
-  }
-
-  /* Single-layer capsule: one frosted plate only, no nested highlight
-     rectangle behind the active tab. Active state is icon/label brightness. */
+  /* Single-layer capsule: no mask, no scrim, no outer halo. */
   .bottom-tabs {
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
     z-index: 35;
     display: flex;
     align-items: stretch;
-    height: 52px;
-    padding: 5px;
+    height: 46px;
+    padding: 4px;
     gap: 2px;
     border-radius: 999px;
     background: linear-gradient(
       180deg,
-      rgba(44, 44, 48, 0.88) 0%,
-      rgba(18, 18, 21, 0.9) 100%
+      rgba(34, 34, 38, 0.92) 0%,
+      rgba(14, 14, 17, 0.94) 100%
     );
-    -webkit-backdrop-filter: blur(28px) saturate(var(--glass-saturate));
-    backdrop-filter: blur(28px) saturate(var(--glass-saturate));
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-highlight), var(--glass-shadow-float);
+    -webkit-backdrop-filter: blur(20px) saturate(var(--glass-saturate));
+    backdrop-filter: blur(20px) saturate(var(--glass-saturate));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   }
 
   .tab {
@@ -2091,7 +2031,7 @@ select {
     position: fixed;
     left: 16px;
     right: 16px;
-    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
     z-index: 36;
     display: flex;
     flex-direction: column;

@@ -92,6 +92,7 @@
     "toggleSidebar": "切换侧边栏",
     "addProject": "添加项目",
     "accountManager": "账户管理器",
+    "accountManagerShort": "账户",
     "contribution": "贡献"
   },
   "tasks": {
@@ -154,7 +155,9 @@
   },
   "projects": {
     "customizeColumns": "显示、隐藏或重新排列列",
+    "customizeColumnsShort": "列",
     "attachFromFile": "从配置文件附加项目",
+    "attachFileShort": "文件",
     "attachFileSuccess": "已从配置文件附加项目",
     "attachFileFailed": "附加失败：{error}",
     "loading": "正在加载项目...",
@@ -405,6 +408,15 @@
       "completed": "已完成任务",
       "failed": "失败任务",
       "recordedDays": "记录天数"
+    },
+    "strip": {
+      "gain": "区间新增",
+      "avg": "日均新增",
+      "projects": "项目数"
+    },
+    "detail": {
+      "title": "项目积分明细",
+      "tasks": "完成任务"
     }
   },
   "notices": {

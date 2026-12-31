@@ -92,6 +92,7 @@
     "toggleSidebar": "Toggle sidebar",
     "addProject": "Add Project",
     "accountManager": "Account Manager",
+    "accountManagerShort": "Account",
     "contribution": "Contribution"
   },
   "tasks": {
@@ -154,7 +155,9 @@
   },
   "projects": {
     "customizeColumns": "Show, hide, or reorder columns",
+    "customizeColumnsShort": "Columns",
     "attachFromFile": "Attach project from file",
+    "attachFileShort": "File",
     "attachFileSuccess": "Project attached from configuration file",
     "attachFileFailed": "Attach failed: {error}",
     "loading": "Loading projects...",
@@ -405,6 +408,15 @@
       "completed": "Tasks done",
       "failed": "Failed",
       "recordedDays": "Days recorded"
+    },
+    "strip": {
+      "gain": "Range gain",
+      "avg": "Avg / day",
+      "projects": "Projects"
+    },
+    "detail": {
+      "title": "Project breakdown",
+      "tasks": "Tasks"
     }
   },
   "notices": {
